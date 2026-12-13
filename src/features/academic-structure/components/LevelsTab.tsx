@@ -1,3 +1,4 @@
+import { Allowed } from "@/router/guards/Allowed";
 import { useState } from "react";
 import {
   useCreateLevel,
@@ -183,14 +184,14 @@ export const LevelsTab = () => {
                     </div>
 
                     <div className="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
-                      <button
+                      <Allowed permission="configuracion.gestionar"><button
                         onClick={() => handleOpenEdit(level)}
                         className="p-1.5 rounded-lg text-slate-500 hover:text-primary hover:bg-primary/10 transition-colors"
                         title="Editar nivel"
                       >
                         <PencilIcon className="w-4 h-4" />
-                      </button>
-                      <button
+                      </button></Allowed>
+                      <Allowed permission="configuracion.gestionar"><button
                         onClick={() => handleOpenDelete(level)}
                         disabled={gradesCount > 0}
                         className={`p-1.5 rounded-lg transition-colors ${gradesCount > 0
@@ -204,7 +205,7 @@ export const LevelsTab = () => {
                         }
                       >
                         <TrashIcon className="w-4 h-4" />
-                      </button>
+                      </button></Allowed>
                     </div>
                   </div>
 
@@ -240,7 +241,7 @@ export const LevelsTab = () => {
           })}
 
           {/* Tarjeta de acción rápida (Dashed) */}
-          <button
+          <Allowed permission="configuracion.gestionar"><button
             type="button"
             onClick={handleOpenCreate}
             className="group flex flex-col items-center justify-center gap-2.5 min-h-40 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 p-5 text-slate-500 transition-all duration-200 hover:border-amber-400/80 hover:bg-amber-50/20 hover:text-slate-900"
@@ -254,12 +255,12 @@ export const LevelsTab = () => {
                 Crear un nuevo tramo académico
               </p>
             </div>
-          </button>
+          </button></Allowed>
         </div>
       )}
 
       {/* Form Dialog */}
-      <Dialog
+      <Allowed permission="configuracion.gestionar"><Dialog
         open={formOpen}
         onOpenChange={(v) => {
           if (!v) {
@@ -374,10 +375,10 @@ export const LevelsTab = () => {
             </Button>
           </DialogFooter>
         </DialogContent>
-      </Dialog>
+      </Dialog></Allowed>
 
       {/* Delete Dialog */}
-      <AlertDialog
+      <Allowed permission="configuracion.gestionar"><AlertDialog
         open={!!deleting}
         onOpenChange={open => {
           if (!open) handleCloseDelete();
@@ -408,7 +409,7 @@ export const LevelsTab = () => {
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
-      </AlertDialog>
+      </AlertDialog></Allowed>
     </div>
   );
 };

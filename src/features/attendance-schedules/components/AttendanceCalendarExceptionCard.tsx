@@ -1,3 +1,4 @@
+import { Allowed } from "@/router/guards/Allowed";
 import {
   Building2,
   CalendarOff,
@@ -73,7 +74,7 @@ export function AttendanceCalendarExceptionCard({ exception, onEdit }: Props) {
         </CardDescription>
 
         <CardAction>
-          <Button
+          <Allowed permission="horarios.gestionar aulas.ver catalogos.ver"><Button
             type="button"
             variant="outline"
             size="sm"
@@ -81,7 +82,7 @@ export function AttendanceCalendarExceptionCard({ exception, onEdit }: Props) {
           >
             <Pencil className="size-4" />
             Editar
-          </Button>
+          </Button></Allowed>
         </CardAction>
       </CardHeader>
 

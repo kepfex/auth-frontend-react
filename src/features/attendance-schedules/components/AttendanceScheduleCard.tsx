@@ -1,3 +1,4 @@
+import { Allowed } from "@/router/guards/Allowed";
 import { Building2, CalendarRange, Clock3, Pencil, School } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -67,7 +68,7 @@ export function AttendanceScheduleCard({
         </CardDescription>
 
         <CardAction>
-          <Button
+          <Allowed permission="horarios.gestionar aulas.ver catalogos.ver"><Button
             type="button"
             variant="outline"
             size="sm"
@@ -75,7 +76,7 @@ export function AttendanceScheduleCard({
           >
             <Pencil className="size-4" />
             Editar
-          </Button>
+          </Button></Allowed>
         </CardAction>
       </CardHeader>
 

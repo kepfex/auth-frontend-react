@@ -1,3 +1,4 @@
+import { Allowed } from "@/router/guards/Allowed";
 import { useNavigate } from "react-router-dom";
 import type { Student } from "../../types/student.types";
 import { Button } from "@/components/ui/button";
@@ -67,14 +68,14 @@ export const StudentDetailHeader = ({
         </div>
 
         {onEdit && (
-          <Button
+          <Allowed permission="estudiantes.editar"><Button
             variant="outline"
             onClick={onEdit}
           >
             <Pencil className="size-4" />
 
             Editar
-          </Button>
+          </Button></Allowed>
         )}
       </div>
     </div>

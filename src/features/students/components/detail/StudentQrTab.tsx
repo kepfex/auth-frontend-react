@@ -1,3 +1,4 @@
+import { Allowed } from "@/router/guards/Allowed";
 import { useState } from "react";
 import axios from "axios";
 import { QRCodeSVG } from "qrcode.react";
@@ -267,7 +268,7 @@ export const StudentQrTab = ({ studentId }: StudentQrTabProps) => {
               </p>
             </div>
 
-            <Button
+            <Allowed permission="credenciales.estado"><Button
               type="button"
               variant={isActive ? "destructive" : "default"}
               className="w-full"
@@ -285,13 +286,13 @@ export const StudentQrTab = ({ studentId }: StudentQrTabProps) => {
                   Activar código QR
                 </>
               )}
-            </Button>
+            </Button></Allowed>
           </CardContent>
         </Card>
       </div>
 
       {/* Confirmación de cambio de estado */}
-      <AlertDialog
+      <Allowed permission="credenciales.estado"><AlertDialog
         open={confirmOpen}
         onOpenChange={(open) => {
           if (!updateStatus.isPending) {
@@ -334,7 +335,7 @@ export const StudentQrTab = ({ studentId }: StudentQrTabProps) => {
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
-      </AlertDialog>
+      </AlertDialog></Allowed>
     </>
   );
 };

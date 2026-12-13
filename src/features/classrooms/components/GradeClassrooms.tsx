@@ -1,3 +1,4 @@
+import { Allowed } from "@/router/guards/Allowed";
 import type { Grade } from "@/features/academic-structure/types/academic-structure.types";
 import type { Classroom } from "../types/classroom.types";
 import { Button } from "@/components/ui/button";
@@ -32,10 +33,10 @@ export const GradeClassrooms = ({
           </p>
         </div>
 
-        <Button variant="outline" size="sm" onClick={() => onCreate(grade)}>
+        <Allowed permission="aulas.gestionar"><Button variant="outline" size="sm" onClick={() => onCreate(grade)}>
           <Plus className="mr-2 h-4 w-4" />
           Habilitar sección
-        </Button>
+        </Button></Allowed>
       </div>
 
       {classrooms.length === 0 ? (

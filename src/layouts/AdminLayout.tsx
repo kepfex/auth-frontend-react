@@ -1,4 +1,4 @@
-import { Outlet } from "react-router-dom";
+import { AccessBoundary } from "@/router/guards/AccessBoundary";
 import Navbar from "./components/Navbar/Navbar";
 import { useState } from "react";
 import Sidebar from "./components/Sidebar/Sidebar";
@@ -30,7 +30,7 @@ export default function AdminLayout() {
         />
 
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6">
-          <Outlet />
+          <AccessBoundary />
         </main>
       </div>
     </div>

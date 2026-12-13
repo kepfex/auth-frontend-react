@@ -1,3 +1,4 @@
+import { Allowed } from "@/router/guards/Allowed";
 import { useGrades, useLevels } from "@/features/academic-structure/hooks/useAcademicStructure";
 import type { Grade } from "@/features/academic-structure/types/academic-structure.types";
 import { ClassroomByLevel } from "@/features/classrooms/components/ClassroomByLevel";
@@ -123,12 +124,12 @@ export const ClassroomsPage = () => {
         onEdit={handleEdit}
       />
 
-      <ClassroomFormSheet
+      <Allowed permission="aulas.gestionar"><ClassroomFormSheet
         open={sheetOpen}
         onOpenChange={handleSheetChange}
         grade={selectedGrade}
         classroom={editingClassroom}
-      />
+      /></Allowed>
     </div>
   );
 };

@@ -1,3 +1,4 @@
+import { Allowed } from "@/router/guards/Allowed";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Classroom } from "../types/classroom.types";
 import { MoreVertical, Pencil, Users } from "lucide-react";
@@ -25,7 +26,7 @@ export const ClassroomCard = ({ classroom, onEdit }: ClassroomCardProps) => {
             </Badge>
           </div>
 
-          <DropdownMenu>
+          <Allowed permission="aulas.gestionar"><DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon">
                 <MoreVertical className="h-4 w-4" />
@@ -38,7 +39,7 @@ export const ClassroomCard = ({ classroom, onEdit }: ClassroomCardProps) => {
                 Editar aula
               </DropdownMenuItem>
             </DropdownMenuContent>
-          </DropdownMenu>
+          </DropdownMenu></Allowed>
         </div>
       </CardHeader>
 

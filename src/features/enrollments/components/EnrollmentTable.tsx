@@ -1,3 +1,4 @@
+import { Allowed } from "@/router/guards/Allowed";
 import { Pencil } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -46,7 +47,7 @@ export function EnrollmentTable({ enrollments, onEdit }: EnrollmentTableProps) {
 
           <TableHead>Estado</TableHead>
 
-          <TableHead className="w-20 text-right">Acciones</TableHead>
+          <Allowed permission="matriculas.gestionar"><TableHead className="w-20 text-right">Acciones</TableHead></Allowed>
         </TableRow>
       </TableHeader>
 
@@ -106,7 +107,7 @@ export function EnrollmentTable({ enrollments, onEdit }: EnrollmentTableProps) {
                 />
               </TableCell>
 
-              <TableCell className="text-right">
+              <Allowed permission="matriculas.gestionar"><TableCell className="text-right">
                 <Button
                   type="button"
                   variant="ghost"
@@ -118,7 +119,7 @@ export function EnrollmentTable({ enrollments, onEdit }: EnrollmentTableProps) {
 
                   <span className="sr-only">Gestionar matrícula</span>
                 </Button>
-              </TableCell>
+              </TableCell></Allowed>
             </TableRow>
           );
         })}

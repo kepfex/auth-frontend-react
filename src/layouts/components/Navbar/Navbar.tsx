@@ -1,3 +1,4 @@
+import { useAccess } from "@/features/users/accounts";
 import { useMatch } from "react-router-dom";
 import { ChevronDown, GraduationCap, Menu, Sun } from "lucide-react";
 import UserDropdown from "./UserDropdown";
@@ -17,6 +18,7 @@ export default function Navbar({
   userMenuOpen,
   setUserMenuOpen,
 }: NavbarProps) {
+  const { can } = useAccess();
   const usersPage = useMatch("/admin/users");
   const rolesPage = useMatch("/admin/roles");
   return (
@@ -50,7 +52,7 @@ export default function Navbar({
 
       {/* Right Section: Theme Selector & User Profile */}
       <div className="flex items-center space-x-3 sm:space-x-4">
-        {!usersPage && !rolesPage && (
+        {can("configuracion.ver") && !usersPage && !rolesPage && (
           <>
             <AcademicYearSelector />
             <EducationalLevelSelector />

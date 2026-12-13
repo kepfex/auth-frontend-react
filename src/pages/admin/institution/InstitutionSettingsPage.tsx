@@ -1,3 +1,4 @@
+import { useAccess } from "@/features/users/accounts";
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Building2, CheckCircle2, Loader2, Save } from 'lucide-react';
@@ -29,6 +30,7 @@ function normalizeAbbreviation(input: string): string {
 }
 
 export function InstitutionSettingsPage() {
+  const editable = useAccess().can("configuracion.gestionar");
   const institution = useInstitution();
   const saveInstitution = useSaveInstitution();
   const [form, setForm] = useState<InstitutionPayload>(initial);
@@ -52,6 +54,7 @@ export function InstitutionSettingsPage() {
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!editable) return;
     setFieldErrors({});
     if (!form.name.trim() || !abbreviationValid) {
       toast.error('Completa el nombre e ingresa una abreviatura válida.');
@@ -93,8 +96,8 @@ export function InstitutionSettingsPage() {
         <Card>
           <CardHeader><CardTitle className="text-base">Identidad institucional</CardTitle></CardHeader>
           <CardContent className="space-y-5">
-            <div className="space-y-2"><Label htmlFor="name">Nombre oficial *</Label><Input id="name" maxLength={200} value={form.name} onChange={e => setField('name', e.target.value)} placeholder="I.E. Emblemática Aurelio Cárdenas Pachas"/><p className="text-xs text-destructive">{fieldErrors.name}</p></div>
-            <div className="space-y-2"><Label htmlFor="abbreviation">Abreviatura institucional *</Label><Input id="abbreviation" maxLength={20} value={form.abbreviation} onChange={e => setField('abbreviation', e.target.value)} placeholder="acp"/><p className="text-xs text-muted-foreground">Se guarda en minúsculas. Solo letras sin tildes, números y guiones simples.</p>{fieldErrors.abbreviation && <p className="text-xs text-destructive">{fieldErrors.abbreviation}</p>}</div>
+            <div className="space-y-2"><Label htmlFor="name">Nombre oficial *</Label><Input readOnly={!editable} id="name" maxLength={200} value={form.name} onChange={e => setField('name', e.target.value)} placeholder="I.E. Emblemática Aurelio Cárdenas Pachas"/><p className="text-xs text-destructive">{fieldErrors.name}</p></div>
+            <div className="space-y-2"><Label htmlFor="abbreviation">Abreviatura institucional *</Label><Input readOnly={!editable} id="abbreviation" maxLength={20} value={form.abbreviation} onChange={e => setField('abbreviation', e.target.value)} placeholder="acp"/><p className="text-xs text-muted-foreground">Se guarda en minúsculas. Solo letras sin tildes, números y guiones simples.</p>{fieldErrors.abbreviation && <p className="text-xs text-destructive">{fieldErrors.abbreviation}</p>}</div>
             <div className="rounded-xl border bg-muted/40 p-4 space-y-3">
               <p className="text-sm font-medium">Vista previa del identificador de acceso</p>
               <div className="flex flex-wrap gap-2">
@@ -109,10 +112,10 @@ export function InstitutionSettingsPage() {
         <Card>
           <CardHeader><CardTitle className="text-base">Información administrativa y de contacto</CardTitle></CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-2">
-            {fields.map(({ key, label, placeholder }) => <div key={key} className={`space-y-2 ${key === 'address' ? 'md:col-span-2' : ''}`}><Label htmlFor={key}>{label}</Label><Input id={key} value={form[key] ?? ''} onChange={e => setField(key, e.target.value)} placeholder={placeholder}/>{fieldErrors[key] && <p className="text-xs text-destructive">{fieldErrors[key]}</p>}</div>)}
+            {fields.map(({ key, label, placeholder }) => <div key={key} className={`space-y-2 ${key === 'address' ? 'md:col-span-2' : ''}`}><Label htmlFor={key}>{label}</Label><Input readOnly={!editable} id={key} value={form[key] ?? ''} onChange={e => setField(key, e.target.value)} placeholder={placeholder}/>{fieldErrors[key] && <p className="text-xs text-destructive">{fieldErrors[key]}</p>}</div>)}
           </CardContent>
         </Card>
-        <div className="flex justify-end"><Button disabled={saveInstitution.isPending} type="submit"><Save className="mr-2 h-4 w-4"/>{saveInstitution.isPending ? 'Guardando...' : 'Guardar configuración'}</Button></div>
+        {editable && <div className="flex justify-end"><Button disabled={saveInstitution.isPending} type="submit"><Save className="mr-2 h-4 w-4"/>{saveInstitution.isPending ? 'Guardando...' : 'Guardar configuración'}</Button></div>}
       </form>
     </div>
   );

@@ -1,16 +1,20 @@
+import { useAccess } from "@/features/users/accounts";
+import { canVisit } from "@/router/access";
 import { useNavigate, } from "react-router-dom";
 import type { Student } from "@/features/students/types/student.types";
 import { StudentDataStep } from "@/features/students/components/create/StudentDataStep";
 import { StudentRegistrationHeader } from "@/features/students/components/create/StudentRegistrationHeader";
 
 export const StudentCreatePage = () => {
+  const {can} = useAccess();
   const navigate = useNavigate();
 
   const handleStudentCreated = (
     student: Student,
   ) => {
+    const setup = `/admin/students/${student.id}/setup/guardians`;
     navigate(
-      `/admin/students/${student.id}/setup/guardians`,
+      canVisit(setup,can) ? setup : `/admin/students/${student.id}`,
       {replace: true,},
     );
   };

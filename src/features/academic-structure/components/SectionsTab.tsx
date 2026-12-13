@@ -1,3 +1,4 @@
+import { Allowed } from "@/router/guards/Allowed";
 // src/features/academic-structure/components/SectionsTab.tsx
 import { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
@@ -127,13 +128,13 @@ export const SectionsTab = () => {
         </div>
 
         {sections.length !== 0 && (
-          <Button
+          <Allowed permission="configuracion.gestionar"><Button
             size="sm"
             onClick={handleOpenCreate}
             className="gap-2 bg-phoenix-gold hover:bg-phoenix-orange text-obsidian"
           >
             <PlusIcon className="h-4 w-4" /> Nueva sección
-          </Button>
+          </Button></Allowed>
         )}
       </div>
 
@@ -174,14 +175,14 @@ export const SectionsTab = () => {
                     className="group relative flex flex-col items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50/40 hover:border-amber-400/80 hover:bg-amber-50/20 hover:shadow-xs transition-all"
                   >
                     <div className="absolute top-1.5 right-1.5 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button
+                      <Allowed permission="configuracion.gestionar"><button
                         type="button"
                         onClick={() => setDeleting(sec)}
                         className="p-1 rounded-md text-slate-400 hover:text-red-600 hover:bg-white transition-colors cursor-pointer"
                         title="Eliminar"
                       >
                         <TrashIcon className="w-3 h-3" />
-                      </button>
+                      </button></Allowed>
                     </div>
 
                     <div className="w-10 h-10 my-1 rounded-xl bg-white border border-slate-200 flex items-center justify-center font-mono font-bold text-base text-slate-900 shadow-2xs group-hover:scale-105 group-hover:border-amber-400 transition-transform">
@@ -193,14 +194,14 @@ export const SectionsTab = () => {
                   </div>
                 ))}
 
-                <button
+                <Allowed permission="configuracion.gestionar"><button
                   type="button"
                   onClick={handleOpenCreate}
                   className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border-2 border-dashed border-slate-200 hover:border-amber-400 hover:bg-amber-50/20 text-slate-400 hover:text-slate-900 transition-all cursor-pointer min-h-22.5"
                 >
                   <PlusIcon className="w-4 h-4" />
                   <span className="text-[11px] font-medium">Nueva</span>
-                </button>
+                </button></Allowed>
               </div>
             </div>
           </div>
@@ -246,27 +247,27 @@ export const SectionsTab = () => {
                     </div>
 
                     <div className="flex items-center gap-1 opacity-70 group-hover:opacity-100 transition-opacity shrink-0">
-                      <button
+                      <Allowed permission="configuracion.gestionar"><button
                         type="button"
                         onClick={() => handleOpenEdit(sec)}
                         className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 transition-colors cursor-pointer"
                         title="Editar"
                       >
                         <PencilIcon className="w-3.5 h-3.5" />
-                      </button>
-                      <button
+                      </button></Allowed>
+                      <Allowed permission="configuracion.gestionar"><button
                         type="button"
                         onClick={() => setDeleting(sec)}
                         className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
                         title="Eliminar"
                       >
                         <TrashIcon className="w-3.5 h-3.5" />
-                      </button>
+                      </button></Allowed>
                     </div>
                   </div>
                 ))}
 
-                <button
+                <Allowed permission="configuracion.gestionar"><button
                   type="button"
                   onClick={handleOpenCreate}
                   className="flex items-center justify-center gap-2 p-3.5 rounded-xl border-2 border-dashed border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/20 text-slate-400 hover:text-slate-900 transition-all cursor-pointer min-h-14.5"
@@ -275,7 +276,7 @@ export const SectionsTab = () => {
                   <span className="text-xs font-semibold">
                     Añadir otro valor
                   </span>
-                </button>
+                </button></Allowed>
               </div>
             </div>
           </div>
@@ -293,7 +294,7 @@ export const SectionsTab = () => {
       )}
 
       {/* Form Dialog */}
-      <Dialog
+      <Allowed permission="configuracion.gestionar"><Dialog
         open={formOpen}
         onOpenChange={(v) => {
           if (!v) {
@@ -369,10 +370,10 @@ export const SectionsTab = () => {
             </Button>
           </DialogFooter>
         </DialogContent>
-      </Dialog>
+      </Dialog></Allowed>
 
       {/* Delete Dialog */}
-      <AlertDialog
+      <Allowed permission="configuracion.gestionar"><AlertDialog
         open={!!deleting}
         onOpenChange={(v) => !v && setDeleting(null)}
       >
@@ -402,7 +403,7 @@ export const SectionsTab = () => {
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
-      </AlertDialog>
+      </AlertDialog></Allowed>
     </div>
   );
 };

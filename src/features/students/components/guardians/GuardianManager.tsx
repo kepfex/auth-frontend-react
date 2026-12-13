@@ -1,3 +1,4 @@
+import { Allowed } from "@/router/guards/Allowed";
 import { useState } from "react";
 import { Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -78,14 +79,14 @@ export const GuardianManager = ({ studentId }: GuardianManagerProps) => {
             <CardTitle>Apoderados</CardTitle>
             <CardDescription>Gestiona las personas responsables del estudiante y su relación.</CardDescription>
           </div>
-          <Button onClick={handleAdd}><Plus className="size-4" />Agregar apoderado</Button>
+          <Allowed permission="apoderados.gestionar personas.buscar"><Button onClick={handleAdd}><Plus className="size-4" />Agregar apoderado</Button></Allowed>
         </CardHeader>
         <CardContent>
           <GuardianList guardians={guardians} onEdit={handleEdit} onRemove={setRelationToRemove} />
         </CardContent>
       </Card>
 
-      <Dialog open={formOpen} onOpenChange={(open) => { if (!open) closeForm(); else setFormOpen(true); }}>
+      <Allowed permission="apoderados.gestionar"><Dialog open={formOpen} onOpenChange={(open) => { if (!open) closeForm(); else setFormOpen(true); }}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
           <DialogHeader>
             <DialogTitle>{editingRelation ? "Editar relación del apoderado" : "Agregar apoderado"}</DialogTitle>
@@ -111,9 +112,9 @@ export const GuardianManager = ({ studentId }: GuardianManagerProps) => {
             />
           )}
         </DialogContent>
-      </Dialog>
+      </Dialog></Allowed>
 
-      <AlertDialog open={relationToRemove !== null} onOpenChange={(open) => { if (!open) setRelationToRemove(null); }}>
+      <Allowed permission="apoderados.gestionar"><AlertDialog open={relationToRemove !== null} onOpenChange={(open) => { if (!open) setRelationToRemove(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>¿Desvincular apoderado?</AlertDialogTitle>
@@ -130,7 +131,7 @@ export const GuardianManager = ({ studentId }: GuardianManagerProps) => {
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
-      </AlertDialog>
+      </AlertDialog></Allowed>
     </>
   );
 };

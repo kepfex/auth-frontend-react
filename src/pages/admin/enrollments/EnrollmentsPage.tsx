@@ -1,3 +1,4 @@
+import { Allowed } from "@/router/guards/Allowed";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AlertCircle, BookOpen, CalendarDays, Plus } from "lucide-react";
@@ -336,12 +337,12 @@ export function EnrollmentsPage() {
         </div>
 
         {hasContext && (
-          <Button asChild>
+          <Allowed path="/admin/enrollments/new"><Button asChild>
             <Link to="/admin/enrollments/new">
               <Plus className="size-4" />
               Nueva matrícula
             </Link>
-          </Button>
+          </Button></Allowed>
         )}
       </div>
       {/* Sin contexto */}
@@ -474,7 +475,7 @@ export function EnrollmentsPage() {
           </CardContent>
         </Card>
       )}
-      <EnrollmentEditSheet
+      <Allowed permission="matriculas.gestionar"><EnrollmentEditSheet
         enrollment={editingEnrollment}
         open={Boolean(editingEnrollment)}
         onOpenChange={(open) => {
@@ -482,7 +483,7 @@ export function EnrollmentsPage() {
             setEditingEnrollment(null);
           }
         }}
-      />
+      /></Allowed>
       ;
     </div>
   );

@@ -1,3 +1,4 @@
+import { Allowed } from "@/router/guards/Allowed";
 import {
   SearchX,
   UserPlus,
@@ -45,10 +46,10 @@ export const StudentsEmptyState = ({
             Limpiar filtros
           </Button>
         ) : (
-          <Button onClick={onCreate}>
+          <Allowed path="/admin/students/new"><Button onClick={onCreate}>
             <UserPlus className="size-4" />
             Nuevo estudiante
-          </Button>
+          </Button></Allowed>
         )}
       </div>
     </div>

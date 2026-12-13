@@ -1,3 +1,4 @@
+import { Allowed } from "@/router/guards/Allowed";
 import { useState } from "react";
 
 import { AlertCircle, CalendarOff, Plus } from "lucide-react";
@@ -82,10 +83,10 @@ export function AttendanceCalendarExceptionsPanel() {
           </p>
         </div>
 
-        <Button type="button" onClick={handleCreate}>
+        <Allowed permission="horarios.gestionar aulas.ver catalogos.ver"><Button type="button" onClick={handleCreate}>
           <Plus className="size-4" />
           Nueva excepción
-        </Button>
+        </Button></Allowed>
       </div>
 
       {isError && (
@@ -131,19 +132,19 @@ export function AttendanceCalendarExceptionsPanel() {
               mientras no existan excepciones.
             </p>
 
-            <Button className="mt-5" type="button" onClick={handleCreate}>
+            <Allowed permission="horarios.gestionar aulas.ver catalogos.ver"><Button className="mt-5" type="button" onClick={handleCreate}>
               <Plus className="size-4" />
               Crear excepción
-            </Button>
+            </Button></Allowed>
           </CardContent>
         </Card>
       )}
 
-      <AttendanceCalendarExceptionFormSheet
+      <Allowed permission="horarios.gestionar aulas.ver catalogos.ver"><AttendanceCalendarExceptionFormSheet
         open={sheetOpen}
         onOpenChange={handleOpenChange}
         exception={editingException}
-      />
+      /></Allowed>
     </div>
   );
 }

@@ -44,7 +44,7 @@ export function fullName(user: Account) {
 
 export const base = "/institutional-users";
 export const usersKey = ["institutional-users"] as const;
-export function useAccess() {
+export function useAccess(monitor = false) {
   const id = useAuthStore((state) => state.user?.id);
   const session = useQuery({
     queryKey: ["session-access", id],
@@ -54,12 +54,14 @@ export function useAccess() {
     enabled: !!id,
     retry: false,
     staleTime: 30000,
+    refetchInterval: monitor ? 60000 : false,
+    refetchOnWindowFocus: monitor ? "always" : false,
     gcTime: 0,
   });
   return {
     id: session.data?.id,
     can: (permission: string) =>
-      session.data?.permissions?.includes(permission) ?? false,
+      !session.isError && !!session.data?.permissions?.includes(permission),
     session,
   };
 }

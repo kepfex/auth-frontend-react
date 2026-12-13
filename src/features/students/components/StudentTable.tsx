@@ -1,3 +1,4 @@
+import { Allowed } from "@/router/guards/Allowed";
 import { Eye, MoreHorizontal, Pencil } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -57,7 +58,7 @@ export const StudentTable = ({
 
             <TableHead>Estado</TableHead>
 
-            <TableHead>Código QR</TableHead>
+            <Allowed permission="credenciales.ver"><TableHead>Código QR</TableHead></Allowed>
 
             <TableHead className="w-17.5 text-right">Acciones</TableHead>
           </TableRow>
@@ -100,9 +101,9 @@ export const StudentTable = ({
                 <StudentStatusBadge status={student.status} />
               </TableCell>
 
-              <TableCell>
+              <Allowed permission="credenciales.ver"><TableCell>
                 <StudentQrStatusBadge status={student.qr_status} />
-              </TableCell>
+              </TableCell></Allowed>
 
               <TableCell
                 className="text-right"
@@ -123,10 +124,10 @@ export const StudentTable = ({
                       Ver detalle
                     </DropdownMenuItem>
 
-                    <DropdownMenuItem onClick={() => onEdit(student)}>
+                    <Allowed permission="estudiantes.editar"><DropdownMenuItem onClick={() => onEdit(student)}>
                       <Pencil className="size-4" />
                       Editar
-                    </DropdownMenuItem>
+                    </DropdownMenuItem></Allowed>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </TableCell>

@@ -1,3 +1,4 @@
+import { Allowed } from "@/router/guards/Allowed";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarClock, Plus, RefreshCcw } from "lucide-react";
@@ -113,7 +114,7 @@ export function AssistantAssignmentsPage() {
             Administra responsables por grado y sección y consulta su historial.
           </p>
         </div>
-        <Button
+        <Allowed permission="asignaciones.gestionar personal.ver"><Button
           onClick={() => setCreateOpen(true)}
           disabled={
             !academicYear ||
@@ -123,7 +124,7 @@ export function AssistantAssignmentsPage() {
         >
           <Plus className="mr-2 size-4" />
           Nueva asignación
-        </Button>
+        </Button></Allowed>
       </header>
 
       <Card>
@@ -271,14 +272,14 @@ export function AssistantAssignmentsPage() {
                               </TableCell>
                               <TableCell className="text-right">
                                 {canFinish(item, today) && (
-                                  <Button
+                                  <Allowed permission="asignaciones.gestionar"><Button
                                     size="sm"
                                     variant="outline"
                                     onClick={() => setFinishing(item)}
                                   >
                                     <CalendarClock className="mr-1 size-4" />
                                     Finalizar
-                                  </Button>
+                                  </Button></Allowed>
                                 )}
                               </TableCell>
                             </TableRow>
@@ -334,16 +335,16 @@ export function AssistantAssignmentsPage() {
           )}
         </CardContent>
       </Card>
-      <AssistantAssignmentCreateDialog
+      <Allowed permission="asignaciones.gestionar personal.ver"><AssistantAssignmentCreateDialog
         open={createOpen}
         onOpenChange={setCreateOpen}
-      />
-      <AssistantAssignmentFinishDialog
+      /></Allowed>
+      <Allowed permission="asignaciones.gestionar"><AssistantAssignmentFinishDialog
         assignment={finishing}
         onOpenChange={(open) => {
           if (!open) setFinishing(null);
         }}
-      />
+      /></Allowed>
     </div>
   );
 }

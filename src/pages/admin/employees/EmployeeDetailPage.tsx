@@ -1,3 +1,4 @@
+import { Allowed } from "@/router/guards/Allowed";
 import { useState } from "react";
 import axios from "axios";
 import { Link, useParams } from "react-router-dom";
@@ -57,7 +58,7 @@ export function EmployeeDetailPage() {
         <h1 className="text-2xl font-bold tracking-tight">{fullName || "Detalle del empleado"}</h1>
         <div className="flex flex-wrap items-center gap-2"><span className="font-mono text-sm text-muted-foreground">{employee.employee_code}</span><Badge variant={employee.is_active ? "default" : "outline"}>{employee.is_active ? "Activo" : "Inactivo"}</Badge></div>
       </div>
-      <Button variant="outline" onClick={() => { setStatusError(""); setStatusOpen(true); }}>{employee.is_active ? "Desactivar empleado" : "Activar empleado"}</Button>
+      <Allowed permission="personal.gestionar"><Button variant="outline" onClick={() => { setStatusError(""); setStatusOpen(true); }}>{employee.is_active ? "Desactivar empleado" : "Activar empleado"}</Button></Allowed>
     </div>
 
     <div className="grid gap-5 lg:grid-cols-2">
@@ -71,18 +72,18 @@ export function EmployeeDetailPage() {
         <Item label="Fecha de nacimiento" value={person?.birth_date}/>
         <Item label="Dirección" value={person?.address}/>
       </dl><p className="mt-5 text-xs text-muted-foreground">Los datos personales se administran desde el módulo de personas. Este perfil no los modifica.</p></CardContent></Card>
-      <Card><CardHeader><div className="flex flex-wrap items-center justify-between gap-3"><CardTitle className="flex items-center gap-2 text-base"><BriefcaseBusiness className="size-4"/>Cargos institucionales</CardTitle><Button size="sm" variant="outline" onClick={() => setPositionsOpen(true)} disabled={!employee.is_active}><Pencil className="mr-2 size-4"/>Editar cargos</Button></div></CardHeader><CardContent className="space-y-3">
+      <Card><CardHeader><div className="flex flex-wrap items-center justify-between gap-3"><CardTitle className="flex items-center gap-2 text-base"><BriefcaseBusiness className="size-4"/>Cargos institucionales</CardTitle><Allowed permission="personal.gestionar"><Button size="sm" variant="outline" onClick={() => setPositionsOpen(true)} disabled={!employee.is_active}><Pencil className="mr-2 size-4"/>Editar cargos</Button></Allowed></div></CardHeader><CardContent className="space-y-3">
         {employee.positions.length ? <div className="flex flex-wrap gap-2">{employee.positions.map((position) => <Badge key={position.id} variant="secondary">{position.name}</Badge>)}</div> : <p className="text-sm text-muted-foreground">Sin cargos asociados.</p>}
         {!employee.is_active && <p className="text-xs text-muted-foreground">Activa el empleado para poder editar sus cargos.</p>}
         <p className="text-xs text-muted-foreground">Si tiene aulas asignadas, el backend impedirá retirar el cargo Auxiliar mientras existan responsabilidades pendientes.</p>
       </CardContent></Card>
     </div>
 
-    <EmployeePositionsDialog employee={employee} open={positionsOpen} onOpenChange={setPositionsOpen}/>
-    <AlertDialog open={statusOpen} onOpenChange={(next) => { if (!statusMutation.isPending) setStatusOpen(next); }}><AlertDialogContent>
+    <Allowed permission="personal.gestionar"><EmployeePositionsDialog employee={employee} open={positionsOpen} onOpenChange={setPositionsOpen}/></Allowed>
+    <Allowed permission="personal.gestionar"><AlertDialog open={statusOpen} onOpenChange={(next) => { if (!statusMutation.isPending) setStatusOpen(next); }}><AlertDialogContent>
       <AlertDialogHeader><AlertDialogTitle>{desiredStatus ? "¿Activar este empleado?" : "¿Desactivar este empleado?"}</AlertDialogTitle><AlertDialogDescription>{desiredStatus ? "El perfil laboral volverá a estar activo." : "No podrá desactivarse mientras tenga asignaciones escolares vigentes o futuras."} Esta acción no cambia el estado de la persona.</AlertDialogDescription></AlertDialogHeader>
       {statusError && <p role="alert" className="text-sm text-destructive">{statusError}</p>}
       <AlertDialogFooter><AlertDialogCancel disabled={statusMutation.isPending}>Cancelar</AlertDialogCancel><AlertDialogAction disabled={statusMutation.isPending} onClick={(event) => { event.preventDefault(); void changeStatus(); }}>{statusMutation.isPending ? "Guardando…" : "Confirmar"}</AlertDialogAction></AlertDialogFooter>
-    </AlertDialogContent></AlertDialog>
+    </AlertDialogContent></AlertDialog></Allowed>
   </div>;
 }

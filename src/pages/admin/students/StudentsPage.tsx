@@ -1,3 +1,5 @@
+import { useAccess } from "@/features/users/accounts";
+import { Allowed } from "@/router/guards/Allowed";
 import {
   useState,
 } from "react";
@@ -44,6 +46,7 @@ const DEFAULT_PER_PAGE = 15;
 
 export const StudentsPage = () => {
   const navigate = useNavigate();
+  const {can} = useAccess();
 
   const [search, setSearch] =
     useState("");
@@ -113,7 +116,7 @@ export const StudentsPage = () => {
     student: Student,
   ) => {
     navigate(
-      `/admin/students/${student.id}/edit`,
+      `/admin/students/${student.id}?edit=1`,
     );
   };
 
@@ -130,16 +133,18 @@ export const StudentsPage = () => {
           </h1>
 
           <p className="text-sm text-muted-foreground">
-            Gestiona la información de los estudiantes registrados.
+            {can("estudiantes.editar") || can("estudiantes.crear")
+              ? "Gestiona la información de los estudiantes registrados."
+              : "Solo lectura · Selecciona un estudiante para consultar su ficha."}
           </p>
         </div>
 
-        <Button
+        <Allowed path="/admin/students/new"><Button
           onClick={handleCreate}
         >
           <UserPlus className="size-4" />
           Nuevo estudiante
-        </Button>
+        </Button></Allowed>
       </div>
 
       <Card>

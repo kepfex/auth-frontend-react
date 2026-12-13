@@ -1,3 +1,4 @@
+import { Allowed } from "@/router/guards/Allowed";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import type { AcademicYear } from "../types/academic-year.types"
 import { Badge } from "@/components/ui/badge"
@@ -20,7 +21,7 @@ export const AcademicYearTable = ({ years, onEdit, onDelete }: Props) => {
                     <TableHead>Fecha inicio</TableHead>
                     <TableHead>Fecha fin</TableHead>
                     <TableHead>Estado</TableHead>
-                    <TableHead className="text-right">Acciones</TableHead>
+                    <Allowed permission="configuracion.gestionar"><TableHead className="text-right">Acciones</TableHead></Allowed>
                 </TableRow>
             </TableHeader>
             <TableBody>
@@ -46,7 +47,7 @@ export const AcademicYearTable = ({ years, onEdit, onDelete }: Props) => {
                                 </Badge>
                             )}
                         </TableCell>
-                        <TableCell className="text-right">
+                        <Allowed permission="configuracion.gestionar"><TableCell className="text-right">
                             <div className="flex justify-end gap-1">
                                 <Button
                                         size="icon"
@@ -68,7 +69,7 @@ export const AcademicYearTable = ({ years, onEdit, onDelete }: Props) => {
                                     <Trash2 className="h-4 w-4" />
                                 </Button>
                             </div>
-                        </TableCell>
+                        </TableCell></Allowed>
                     </TableRow>
                 ))}
             </TableBody>

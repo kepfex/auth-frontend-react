@@ -1,3 +1,4 @@
+import { Allowed } from "@/router/guards/Allowed";
 import { useState } from "react";
 import {
   useCreateGrade,
@@ -170,13 +171,13 @@ export const GradesTab = () => {
         </div>
 
         {grades.length !== 0 && levels.length > 1 && (
-          <Button
+          <Allowed permission="configuracion.gestionar"><Button
             size="sm"
             onClick={handleOpenCreate}
             className="gap-2 bg-phoenix-gold hover:bg-phoenix-orange text-obsidian"
           >
             <Plus className="h-4 w-4" /> Nuevo grado
-          </Button>
+          </Button></Allowed>
         )}
       </div>
 
@@ -275,14 +276,14 @@ export const GradesTab = () => {
                       </span>
                     </div>
 
-                    <button
+                    <Allowed permission="configuracion.gestionar"><button
                       type="button"
                       onClick={() => handleOpenCreateForLevel(level.id)}
                       className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/60 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors shadow-xs"
                     >
                       <Plus className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 stroke-[2.5]" />
                       <span>Añadir a {level.name}</span>
-                    </button>
+                    </button></Allowed>
                   </div>
 
                   {/* Estado vacío o listado de grados */}
@@ -299,14 +300,14 @@ export const GradesTab = () => {
                         nivel.
                       </p>
                       <div className="pt-1">
-                        <button
+                        <Allowed permission="configuracion.gestionar"><button
                           type="button"
                           onClick={() => handleOpenCreateForLevel(level.id)}
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-900 bg-amber-400 hover:bg-amber-500 rounded-xl transition-all"
                         >
                           <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
                           <span>Crear primer grado</span>
-                        </button>
+                        </button></Allowed>
                       </div>
                     </div>
                   ) : (
@@ -346,15 +347,15 @@ export const GradesTab = () => {
                             </div>
 
                             <div className="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity shrink-0">
-                              <button
+                              <Allowed permission="configuracion.gestionar"><button
                                 type="button"
                                 className="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-slate-800 transition-colors"
                                 onClick={() => handleOpenEdit(grade)}
                                 title="Editar grado"
                               >
                                 <Pencil className="h-3.5 w-3.5" />
-                              </button>
-                              <button
+                              </button></Allowed>
+                              <Allowed permission="configuracion.gestionar"><button
                                 type="button"
                                 disabled={isInUse}
                                 className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-slate-800 transition-colors"
@@ -366,7 +367,7 @@ export const GradesTab = () => {
                                 }
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
-                              </button>
+                              </button></Allowed>
                             </div>
                           </div>
                         );
@@ -394,7 +395,7 @@ export const GradesTab = () => {
       )}
 
       {/* Form Dialog */}
-      <Dialog
+      <Allowed permission="configuracion.gestionar"><Dialog
         open={formOpen}
         onOpenChange={(v) => {
           if (!v) {
@@ -533,10 +534,10 @@ export const GradesTab = () => {
             </Button>
           </DialogFooter>
         </DialogContent>
-      </Dialog>
+      </Dialog></Allowed>
 
       {/* Delete Dialog */}
-      <AlertDialog
+      <Allowed permission="configuracion.gestionar"><AlertDialog
         open={!!deleting}
         onOpenChange={(v) => !v && setDeleting(null)}
       >
@@ -569,7 +570,7 @@ export const GradesTab = () => {
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
-      </AlertDialog>
+      </AlertDialog></Allowed>
     </div>
   );
 };

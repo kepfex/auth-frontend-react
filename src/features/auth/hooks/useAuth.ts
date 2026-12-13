@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { loginApi, registerApi } from "../api/auth.api";
@@ -7,6 +8,7 @@ import { useAppContextStore } from "@/store/app-context.store";
 
 // Este hook conecta la API con el store. Los componentes solo usan este hook.
 export const useLogin = () => {
+  const cache = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const setAuth = useAuthStore((state) => state.setAuth);
@@ -22,6 +24,8 @@ export const useLogin = () => {
     try {
       const response = await loginApi(data);
 
+      cache.clear();
+      useAppContextStore.getState().clearContext();
       setAuth(response.user, response.token); // guarda en Zustand + localStorage
 
       setAcademicYear(response.academic_year)

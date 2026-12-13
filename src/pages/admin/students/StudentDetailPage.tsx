@@ -1,3 +1,5 @@
+import { Allowed } from "@/router/guards/Allowed";
+import { useAccess } from "@/features/users/accounts";
 import {
   AlertCircle,
   CalendarDays,
@@ -33,7 +35,13 @@ const STUDENT_TABS = [
 export const StudentDetailPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [editOpen, setEditOpen] = useState(false);
+  const {can} = useAccess();
+  const [editOpen, setEditOpen] = useState(searchParams.get("edit")==="1" && can("estudiantes.editar"));
+  const tabs: Record<string,boolean> = {
+    information:true, guardians:can("apoderados.ver") && can("catalogos.ver"),
+    enrollments:can("matriculas.ver"), qr:can("credenciales.ver"),
+    attendance:can("asistencia.ver"),
+  };
 
   type StudentTab = (typeof STUDENT_TABS)[number];
 
@@ -43,7 +51,7 @@ export const StudentDetailPage = () => {
   const tabParam = searchParams.get("tab");
 
   const currentTab: StudentTab =
-    tabParam && isStudentTab(tabParam) ? tabParam : "information";
+    tabParam && isStudentTab(tabParam) && tabs[tabParam] ? tabParam : "information";
 
   const { studentId: studentIdParam } = useParams<{
     studentId: string;
@@ -133,56 +141,63 @@ export const StudentDetailPage = () => {
             Información
           </TabsTrigger>
 
-          <TabsTrigger value="guardians">
+          {tabs.guardians && <TabsTrigger value="guardians">
             <UsersRound className="size-4" />
             Apoderados
-          </TabsTrigger>
+          </TabsTrigger>}
 
-          <TabsTrigger value="enrollments">
+          {tabs.enrollments && <TabsTrigger value="enrollments">
             <CalendarDays className="size-4" />
             Matrículas
-          </TabsTrigger>
+          </TabsTrigger>}
 
-          <TabsTrigger value="qr">
+          {tabs.qr && <TabsTrigger value="qr">
             <QrCode className="size-4" />
             Código QR
-          </TabsTrigger>
+          </TabsTrigger>}
 
-          <TabsTrigger value="attendance">
+          {tabs.attendance && <TabsTrigger value="attendance">
             <ClipboardCheck className="size-4" />
             Asistencia
-          </TabsTrigger>
+          </TabsTrigger>}
         </TabsList>
 
         <TabsContent value="information">
           <StudentInfoTab student={student} />
         </TabsContent>
 
-        <TabsContent value="guardians">
+        {tabs.guardians && <TabsContent value="guardians">
           <GuardianManager studentId={student.id} />
-        </TabsContent>
+        </TabsContent>}
 
-        <TabsContent value="enrollments">
+        {tabs.enrollments && <TabsContent value="enrollments">
           <EnrollmentHistory studentId={student.id} />
-        </TabsContent>
+        </TabsContent>}
 
-        <TabsContent value="qr">
+        {tabs.qr && <TabsContent value="qr">
           <StudentQrTab studentId={student.id} />
-        </TabsContent>
+        </TabsContent>}
 
-        <TabsContent value="attendance">
+        {tabs.attendance && <TabsContent value="attendance">
           <StudentEmptyTab
             icon={ClipboardCheck}
             title="Asistencia"
             description="Aquí se mostrará posteriormente el historial de asistencia, tardanzas y faltas del estudiante."
           />
-        </TabsContent>
+        </TabsContent>}
       </Tabs>
-      <StudentEditSheet
+      <Allowed permission="estudiantes.editar"><StudentEditSheet
         student={student}
         open={editOpen}
-        onOpenChange={setEditOpen}
-      />
+        onOpenChange={(open)=>{
+          setEditOpen(open);
+          if(!open && searchParams.has("edit")) {
+            const params = new URLSearchParams(searchParams);
+            params.delete("edit");
+            setSearchParams(params,{replace:true});
+          }
+        }}
+      /></Allowed>
     </div>
   );
 };

@@ -1,3 +1,4 @@
+import { Allowed } from "@/router/guards/Allowed";
 import { Bell, MoreHorizontal, Star, UserRound, } from "lucide-react";
 import { Badge, } from "@/components/ui/badge";
 import { Button, } from "@/components/ui/button";
@@ -92,7 +93,7 @@ export const GuardianCard = ({
                     </div>
                 </div>
 
-                <DropdownMenu>
+                <Allowed permission="apoderados.gestionar"><DropdownMenu>
                     <DropdownMenuTrigger
                         asChild
                     >
@@ -130,7 +131,7 @@ export const GuardianCard = ({
                             Desvincular
                         </DropdownMenuItem>
                     </DropdownMenuContent>
-                </DropdownMenu>
+                </DropdownMenu></Allowed>
             </CardContent>
         </Card>
     );

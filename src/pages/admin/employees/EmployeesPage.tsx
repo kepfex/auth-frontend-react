@@ -1,3 +1,4 @@
+import { Allowed } from "@/router/guards/Allowed";
 import { useState } from "react";
 import { Loader2, Plus, RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -50,9 +51,9 @@ export function EmployeesPage() {
             Registra personal y consulta sus cargos institucionales.
           </p>
         </div>
-        <Button onClick={() => setDialogOpen(true)}>
+        <Allowed permission="personal.gestionar personas.buscar"><Button onClick={() => setDialogOpen(true)}>
           <Plus className="size-4" /> Nuevo empleado
-        </Button>
+        </Button></Allowed>
       </header>
       <Card>
         <CardHeader>
@@ -238,7 +239,7 @@ export function EmployeesPage() {
           )}
         </CardContent>
       </Card>
-      <EmployeeCreateDialog open={dialogOpen} onOpenChange={setDialogOpen} />
+      <Allowed permission="personal.gestionar personas.buscar"><EmployeeCreateDialog open={dialogOpen} onOpenChange={setDialogOpen} /></Allowed>
     </div>
   );
 }

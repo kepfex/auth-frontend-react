@@ -1,3 +1,4 @@
+import { Allowed } from "@/router/guards/Allowed";
 import { useState } from "react";
 
 import { AlertCircle, CalendarClock, Plus } from "lucide-react";
@@ -105,10 +106,10 @@ export function AttendanceSettingsPage() {
           )}
         </div>
 
-        <Button type="button" disabled={!hasContext} onClick={handleCreate}>
+        <Allowed permission="horarios.gestionar aulas.ver catalogos.ver"><Button type="button" disabled={!hasContext} onClick={handleCreate}>
           <Plus className="size-4" />
           Nuevo horario
-        </Button>
+        </Button></Allowed>
       </div>
 
       {/* Sin contexto */}
@@ -195,14 +196,14 @@ export function AttendanceSettingsPage() {
                           {educationalLevel?.name} en {academicYear?.name}.
                         </p>
 
-                        <Button
+                        <Allowed permission="horarios.gestionar aulas.ver catalogos.ver"><Button
                           type="button"
                           className="mt-5"
                           onClick={handleCreate}
                         >
                           <Plus className="size-4" />
                           Crear horario
-                        </Button>
+                        </Button></Allowed>
                       </CardContent>
                     </Card>
                   )}
@@ -251,11 +252,11 @@ export function AttendanceSettingsPage() {
         </Tabs>
       )}
 
-      <AttendanceScheduleFormSheet
+      <Allowed permission="horarios.gestionar aulas.ver catalogos.ver"><AttendanceScheduleFormSheet
         open={sheetOpen}
         onOpenChange={handleSheetChange}
         schedule={editingSchedule}
-      />
+      /></Allowed>
     </div>
   );
 }
