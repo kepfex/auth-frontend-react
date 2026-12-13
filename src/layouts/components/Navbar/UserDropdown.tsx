@@ -1,4 +1,10 @@
-import { LogOut, Settings, User } from "lucide-react";
+import { LogOut } from "lucide-react";
+import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { apiClient } from "@/api/client";
+import { useLogout } from "@/features/auth/hooks/useAuth";
+import { useAuthStore } from "@/features/auth/store/auth.store";
 
 interface UserDropdownProps {
   isOpen: boolean;
@@ -6,57 +12,61 @@ interface UserDropdownProps {
 }
 
 export default function UserDropdown({ isOpen, setIsOpen }: UserDropdownProps) {
+  const user = useAuthStore((state) => state.user);
+  const cache = useQueryClient();
+  const { logout } = useLogout();
+  const [busy, setBusy] = useState(false);
+  const name = user?.name?.trim() || user?.email || "Mi cuenta";
+
+  async function signOut() {
+    setBusy(true);
+    try {
+      await apiClient.post("/auth/logout");
+    } catch {
+      toast.warning(
+        "Se cerró la sesión local. No se pudo confirmar el cierre en el servidor.",
+      );
+    } finally {
+      cache.clear();
+      logout();
+    }
+  }
+
   return (
-    <div className="relative">
+    <div
+      className="relative"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setIsOpen(false);
+      }}
+    >
       <button
-        onClick={(e) => {
-          e.stopPropagation();
-          setIsOpen(!isOpen);
-        }}
-        className="flex items-center gap-2 p-1 rounded-full hover:ring-2 hover:ring-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
+        aria-label="Mi cuenta"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen(!isOpen)}
+        className="grid size-9 place-items-center rounded-full bg-indigo-100 text-sm font-bold text-indigo-700 ring-2 ring-indigo-600"
       >
-        <div className="relative">
-          <img
-            className="w-9 h-9 rounded-full object-cover ring-2 ring-indigo-600 dark:ring-indigo-400"
-            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=256"
-            alt="Dra. María Fernández Avatar"
-          />
-        </div>
+        {name
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((part) => part[0])
+          .join("")
+          .toUpperCase()}
       </button>
-
-      {/* User Dropdown */}
       {isOpen && (
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="absolute right-0 mt-2 w-64 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150"
-        >
-          <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700/60">
-            <p className="text-sm font-semibold text-slate-900 dark:text-white leading-tight">
-              Dra. María Fernández
+        <div className="absolute right-0 top-full mt-3 w-64 rounded-2xl border border-slate-200 bg-white py-2 shadow-xl dark:border-slate-700 dark:bg-slate-800">
+          <div className="break-words border-b border-slate-100 px-4 py-3 dark:border-slate-700">
+            <p className="text-sm font-semibold">{name}</p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              {user?.email}
             </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              m.fernandez@educontrol.edu
-            </p>
-            <span className="inline-block mt-2 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-indigo-700 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-950/70 rounded-full">
-              Directora Académica
-            </span>
           </div>
-
-          <div className="py-1">
-            <button className="w-full text-left flex items-center gap-3 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors">
-              <User className="w-4 h-4 text-slate-400" /> Mi Perfil
-            </button>
-            <button className="w-full text-left flex items-center gap-3 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors">
-              <Settings className="w-4 h-4 text-slate-400" /> Configuración de
-              Cuenta
-            </button>
-          </div>
-
-          <div className="border-t border-slate-100 dark:border-slate-700/60 pt-1 mt-1">
-            <button className="w-full text-left flex items-center gap-3 px-4 py-2 text-sm text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors">
-              <LogOut className="w-4 h-4" /> Cerrar Sesión
-            </button>
-          </div>
+          <button
+            disabled={busy}
+            onClick={signOut}
+            className="flex w-full items-center gap-3 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950"
+          >
+            <LogOut className="size-4" /> {busy ? "Cerrando…" : "Cerrar sesión"}
+          </button>
         </div>
       )}
     </div>

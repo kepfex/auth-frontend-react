@@ -4,7 +4,7 @@ export const documentTypeSchema = z.enum(["DNI", "CE", "PASSPORT"]);
 
 export const sexSchema = z.enum(["M", "F"]);
 
-export const personSchema = z
+export const personSchemaWithSurname = <T extends z.ZodType>(surname: T) => z
   .object({
     document_type: documentTypeSchema,
 
@@ -26,11 +26,7 @@ export const personSchema = z
       .min(1, "El apellido paterno es obligatorio")
       .max(100),
 
-    maternal_surname: z
-      .string()
-      .trim()
-      .min(1, "El apellido materno es obligatorio")
-      .max(100),
+    maternal_surname: surname,
 
     phone: z.string().trim().max(20).optional().or(z.literal("")),
 
@@ -66,5 +62,9 @@ export const personSchema = z
       });
     }
   });
+
+export const personSchema = personSchemaWithSurname(
+  z.string().trim().min(1, "El apellido materno es obligatorio").max(100),
+);
 
 export type PersonFormValues = z.infer<typeof personSchema>;

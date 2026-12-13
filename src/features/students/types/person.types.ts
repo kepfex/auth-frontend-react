@@ -22,6 +22,7 @@ export interface Person {
 
   student_id: number | null;
   guardian_id: number | null;
+  employee_id?: number | null;
 }
 
 export interface PersonSearchParams {

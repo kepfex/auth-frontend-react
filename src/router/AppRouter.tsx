@@ -18,6 +18,7 @@ import { NewEnrollmentPage } from "@/pages/admin/enrollments/NewEnrollmentPage";
 import { AttendanceSettingsPage } from "@/pages/admin/attendance/AttendanceSettingsPage";
 import { AttendanceKioskPage } from "@/pages/kiosk/AttendanceKioskPage";
 import { CredentialsPage } from "@/pages/admin/credentials/CredentialsPage";
+import { UsersPage } from "@/pages/admin/users/UsersPage";
 import { EmployeesPage } from "@/pages/admin/employees/EmployeesPage";
 import { EmployeeDetailPage } from "@/pages/admin/employees/EmployeeDetailPage";
 import { AssistantAssignmentsPage } from "@/pages/admin/assistant-assignments/AssistantAssignmentsPage";
@@ -67,6 +68,7 @@ export const AppRouter = () => (
 
           <Route path="credentials" element={<CredentialsPage />} />
 
+          <Route path="users" element={<UsersPage />} />
           <Route path="employees" element={<EmployeesPage />} />
 
           <Route

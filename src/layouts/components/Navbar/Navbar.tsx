@@ -1,3 +1,4 @@
+import { useMatch } from "react-router-dom";
 import { ChevronDown, GraduationCap, Menu, Sun } from "lucide-react";
 import UserDropdown from "./UserDropdown";
 import { AcademicYearSelector } from "@/features/academic-years/components/AcademicYearSelector";
@@ -16,6 +17,7 @@ export default function Navbar({
   userMenuOpen,
   setUserMenuOpen,
 }: NavbarProps) {
+  const usersPage = useMatch("/admin/users");
   return (
     <header className="h-16 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6 transition-colors">
       {/* Left Section: Logo & Sidebar Toggle */}
@@ -38,7 +40,7 @@ export default function Navbar({
               Dev
               <span className="text-indigo-600 dark:text-indigo-400">Fex</span>
             </span>
-            <span className="text-[10px] text-slate-400 dark:text-slate-500 font-medium tracking-wider uppercase">
+            <span className="max-md:hidden text-[10px] text-slate-400 dark:text-slate-500 font-medium tracking-wider uppercase">
               Sistema de Gestión Escolar
             </span>
           </div>
@@ -47,9 +49,12 @@ export default function Navbar({
 
       {/* Right Section: Theme Selector & User Profile */}
       <div className="flex items-center space-x-3 sm:space-x-4">
-        {/* ✅ Selector de año académico — visible siempre */}
-        <AcademicYearSelector />
-        <EducationalLevelSelector />
+        {!usersPage && (
+          <>
+            <AcademicYearSelector />
+            <EducationalLevelSelector />
+          </>
+        )}
 
         {/* Theme Dropdown Toggle */}
         <div className="relative">

@@ -9,9 +9,6 @@ import type {
 import { isCredentialEligible } from "./credentialPrint";
 
 // Medidas físicas en milímetros
-const PAGE_WIDTH = 210;
-const PAGE_HEIGHT = 297;
-
 const CARD_WIDTH = 85.6;
 const CARD_HEIGHT = 54;
 

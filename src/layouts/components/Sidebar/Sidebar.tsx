@@ -1,3 +1,4 @@
+import { useAccess } from "@/features/users/accounts";
 import type { MenuGroup } from "@/layouts/schemas/layout.schema";
 import {
   BarChart3,
@@ -13,6 +14,7 @@ import {
   ScanQrCodeIcon,
   School,
   Sliders,
+  UserCog,
   Users,
 } from "lucide-react";
 import SidebarItem from "./SidebarItem";
@@ -71,6 +73,12 @@ const MENU_GROUPS: MenuGroup[] = [
         label: "Asignaciones de auxiliares",
         icon: ClipboardList,
         path: "/admin/assistant-assignments",
+      },
+      {
+        id: "users",
+        label: "Usuarios",
+        icon: UserCog,
+        path: "/admin/users",
       },
       {
         id: "institution-settings",
@@ -148,9 +156,17 @@ export default function Sidebar({
   openSubmenu,
   setOpenSubmenu,
 }: SidebarProps) {
+  const { can } = useAccess();
   const { pathname } = useLocation();
 
   useEffect(() => {
+    const narrow = window.matchMedia("(max-width: 767px)");
+    const collapse = () => {
+      if (narrow.matches) setSidebarOpen(false);
+    };
+    collapse();
+    narrow.addEventListener("change", collapse);
+
     const activeGroup = MENU_GROUPS.flatMap((group) => group.items).find(
       (item) =>
         item.items?.some((subItem) => isRouteActive(subItem.path, pathname)),
@@ -159,12 +175,13 @@ export default function Sidebar({
     if (activeGroup) {
       setOpenSubmenu(activeGroup.id);
     }
-  }, [pathname, setOpenSubmenu]);
+    return () => narrow.removeEventListener("change", collapse);
+  }, [pathname, setOpenSubmenu, setSidebarOpen]);
 
   return (
     <aside
-      className={`transition-all duration-300 ease-in-out bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between shrink-0 select-none z-20 h-full overflow-hidden
-        ${sidebarOpen ? "w-64" : "w-20"}`}
+      className={`max-md:fixed max-md:inset-x-0 max-md:top-16 max-md:h-[calc(100dvh-4rem)] max-md:shadow-lg transition-all duration-300 ease-in-out bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between shrink-0 select-none z-20 h-full overflow-hidden
+        ${sidebarOpen ? "w-64" : "max-md:hidden md:w-20"}`}
     >
       <div className="p-3 overflow-y-auto overflow-x-hidden space-y-6 flex-1 min-h-0">
         {MENU_GROUPS.map((group, groupIdx) => (
@@ -176,7 +193,7 @@ export default function Sidebar({
             )}
 
             <nav className="space-y-1">
-              {group.items.map((item) => (
+              {group.items.filter(item => item.id !== "users" || can("usuarios.ver")).map((item) => (
                 <SidebarItem
                   key={item.id}
                   item={item}
