@@ -15,6 +15,7 @@ import {
   School,
   Sliders,
   UserCog,
+  ShieldCheck,
   Users,
 } from "lucide-react";
 import SidebarItem from "./SidebarItem";
@@ -79,6 +80,12 @@ const MENU_GROUPS: MenuGroup[] = [
         label: "Usuarios",
         icon: UserCog,
         path: "/admin/users",
+      },
+      {
+        id: "roles",
+        label: "Roles y permisos",
+        icon: ShieldCheck,
+        path: "/admin/roles",
       },
       {
         id: "institution-settings",
@@ -193,7 +200,7 @@ export default function Sidebar({
             )}
 
             <nav className="space-y-1">
-              {group.items.filter(item => item.id !== "users" || can("usuarios.ver")).map((item) => (
+              {group.items.filter(item => (item.id !== "users" || can("usuarios.ver")) && (item.id !== "roles" || can("roles.ver"))).map((item) => (
                 <SidebarItem
                   key={item.id}
                   item={item}
