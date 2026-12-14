@@ -1,3 +1,4 @@
+import { DailyPanel } from "./DailyPanel";
 import { useEffect, useState } from "react";
 import { useQuery, useIsFetching, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
@@ -201,6 +202,7 @@ function RoomDetail({
   weekday: number;
   queryKey: readonly unknown[];
 }) {
+  const { can } = useAccess();
   const [term, setTerm] = useState("");
   const result = useQuery({
     ...options,
@@ -215,7 +217,9 @@ function RoomDetail({
   if (result.isError) return <Problem error={result.error} />;
   if (result.isPending) return <p role="status">Cargando {roomName(room)}…</p>;
   const { data, schedule } = result.data;
-  const events = todayEvents(schedule, weekday);
+  const events = todayEvents(schedule, result.data.weekday ?? weekday);
+  const { attendance, date, schedule_reason } = result.data;
+  const showDaily = can("asistencia.asignada") || can("asistencia.ver");
   const visible = filterRoster(data, term);
   return (
     <div className="min-w-0 space-y-4">
@@ -275,60 +279,71 @@ function RoomDetail({
           </div>
         )}
       </div>
-      <section className={panel + " overflow-hidden"}>
-        <div className="flex flex-wrap items-center justify-between gap-3 p-4">
-          <h3 className="font-semibold">Estudiantes matriculados</h3>
-          {!!data.length && (
-            <div className="relative w-full @4xl:w-64">
-              <Search className="absolute left-3 top-2.5 size-4 text-slate-400" />
-              <Input
-                type="search"
-                aria-label="Buscar estudiante"
-                placeholder="Nombre, apellido o código"
-                className="border-slate-200 pl-9 dark:border-slate-700"
-                value={term}
-                onChange={(e) => setTerm(e.target.value)}
-              />
-            </div>
-          )}
-        </div>
-        {!visible.length ? (
-          <p role="status" className={muted + " px-4 pb-6"}>
-            {data.length
-              ? "No hay coincidencias en esta aula."
-              : "Esta aula aún no tiene matrículas vigentes."}
-          </p>
-        ) : (
-          <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs text-slate-500 dark:bg-slate-800 dark:text-slate-300">
-              <tr>
-                <th className="hidden w-12 py-3 pl-4 @xl:table-cell">N.º</th>
-                <th className="p-3">Apellidos y nombres</th>
-                <th className="p-3 text-right">Código</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((p, i) => (
-                <tr
-                  key={p.enrollment_id}
-                  className="border-t border-slate-100 dark:border-slate-800"
-                >
-                  <td className="hidden pl-4 text-xs text-slate-500 @xl:table-cell">
-                    {i + 1}
-                  </td>
-                  <td className="break-words p-3">
-                    <span className="font-medium">{surname(p)}</span>,{" "}
-                    {p.first_names}
-                  </td>
-                  <td className="p-3 text-right font-mono text-xs">
-                    {p.student_code}
-                  </td>
+      {showDaily && date && attendance && data.length > 0 ? (
+        <DailyPanel
+          key={date}
+          date={date}
+          pupils={data}
+          days={attendance}
+          events={events}
+          reason={schedule_reason}
+        />
+      ) : (
+        <section className={panel + " overflow-hidden"}>
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <h3 className="font-semibold">Estudiantes matriculados</h3>
+            {!!data.length && (
+              <div className="relative w-full @4xl:w-64">
+                <Search className="absolute left-3 top-2.5 size-4 text-slate-400" />
+                <Input
+                  type="search"
+                  aria-label="Buscar estudiante"
+                  placeholder="Nombre, apellido o código"
+                  className="border-slate-200 pl-9 dark:border-slate-700"
+                  value={term}
+                  onChange={(e) => setTerm(e.target.value)}
+                />
+              </div>
+            )}
+          </div>
+          {!visible.length ? (
+            <p role="status" className={muted + " px-4 pb-6"}>
+              {data.length
+                ? "No hay coincidencias en esta aula."
+                : "Esta aula aún no tiene matrículas vigentes."}
+            </p>
+          ) : (
+            <table className="w-full text-left text-sm">
+              <thead className="bg-slate-50 text-xs text-slate-500 dark:bg-slate-800 dark:text-slate-300">
+                <tr>
+                  <th className="hidden w-12 py-3 pl-4 @xl:table-cell">N.º</th>
+                  <th className="p-3">Apellidos y nombres</th>
+                  <th className="p-3 text-right">Código</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+              </thead>
+              <tbody>
+                {visible.map((p, i) => (
+                  <tr
+                    key={p.enrollment_id}
+                    className="border-t border-slate-100 dark:border-slate-800"
+                  >
+                    <td className="hidden pl-4 text-xs text-slate-500 @xl:table-cell">
+                      {i + 1}
+                    </td>
+                    <td className="break-words p-3">
+                      <span className="font-medium">{surname(p)}</span>,{" "}
+                      {p.first_names}
+                    </td>
+                    <td className="p-3 text-right font-mono text-xs">
+                      {p.student_code}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      )}
     </div>
   );
 }

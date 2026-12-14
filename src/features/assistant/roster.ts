@@ -14,6 +14,10 @@ export interface Pupil {
   maternal_surname: string | null;
 }
 export interface Roster {
+  date?: string;
+  weekday?: number;
+  schedule_reason?: string | null;
+  attendance?: import("./daily").Day[] | null;
   data: Pupil[];
   schedule: AttendanceSchedule | null;
 }
