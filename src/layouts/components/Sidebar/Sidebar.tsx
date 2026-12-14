@@ -30,6 +30,12 @@ const MENU_GROUPS: MenuGroup[] = [
         path: "/admin",
       },
       {
+        id: "my-classrooms",
+        label: "Mis aulas",
+        icon: School,
+        path: "/admin/my-classrooms",
+      },
+      {
         id: "students",
         label: "Estudiantes",
         icon: GraduationCap,

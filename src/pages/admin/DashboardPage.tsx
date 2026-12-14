@@ -5,6 +5,7 @@ import {
   CalendarClock,
   Contact,
   GraduationCap,
+  School,
   IdCard,
   ScanQrCode,
   ShieldCheck,
@@ -15,6 +16,7 @@ import { useAccess } from "@/features/users/accounts";
 import { canVisit } from "@/router/access";
 
 const shortcuts = [
+  { path: "/admin/my-classrooms", label: "Mis aulas", icon: School },
   { path: "/admin/students", label: "Estudiantes", icon: GraduationCap },
   { path: "/admin/enrollments", label: "Matrículas", icon: BookOpen },
   {
