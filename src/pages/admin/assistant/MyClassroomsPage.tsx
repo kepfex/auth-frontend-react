@@ -281,6 +281,7 @@ function RoomDetail({
       </div>
       {showDaily && date && attendance && data.length > 0 ? (
         <DailyPanel
+          room={roomName(room)}
           key={date}
           date={date}
           pupils={data}

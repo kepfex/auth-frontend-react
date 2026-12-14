@@ -1,3 +1,6 @@
+import { ManualForm } from "./ManualForm";
+import { useAccess } from "@/features/users/accounts";
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Search, ChevronRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -45,12 +48,14 @@ function name(p: Pupil) {
 const muted = "text-xs text-slate-500 dark:text-slate-400";
 type Filter = State | "late" | "all";
 export function DailyPanel({
+  room,
   pupils,
   days,
   events,
   date,
   reason,
 }: {
+  room: string;
   pupils: Pupil[];
   days: Day[];
   events: Event[];
@@ -60,6 +65,14 @@ export function DailyPanel({
   const [term, setTerm] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [selected, setSelected] = useState<number | null>(null);
+  const { can } = useAccess();
+  const [target, setTarget] = useState<Event | null>(null);
+  const [busy, setBusy] = useState(false);
+  const manual = can("asistencia.registrar_manual");
+  function close() {
+    setTarget(null);
+    setSelected(null);
+  }
   const byId = new Map(days.map((d) => [d.enrollment_id, d]));
   const rows = filterRoster(pupils, "").map((p) => {
     const day = byId.get(p.enrollment_id);
@@ -215,63 +228,99 @@ export function DailyPanel({
       <Dialog
         open={!!active}
         onOpenChange={(open) => {
-          if (!open) setSelected(null);
+          if (!open && !busy) close();
         }}
       >
         {active && (
-          <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+          <DialogContent
+            showCloseButton={!busy}
+            onInteractOutside={(e) => {
+              if (target) e.preventDefault();
+            }}
+            className="max-h-[90dvh] overflow-y-auto sm:max-w-lg"
+          >
             <DialogHeader className="pr-6">
               <DialogTitle>{name(active.p)}</DialogTitle>
               <DialogDescription>
-                {active.p.student_code} · {date.split("-").reverse().join("/")}
+                {room} · {active.p.student_code} ·{" "}
+                {date.split("-").reverse().join("/")}
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="font-semibold">Marcaciones de hoy</h3>
-                {badge(active.state)}
+            {target && manual ? (
+              <ManualForm
+                enrollment={active.p.enrollment_id}
+                date={date}
+                event={target}
+                events={events}
+                day={active.day}
+                busy={busy}
+                setBusy={setBusy}
+                back={() => setTarget(null)}
+                close={close}
+              />
+            ) : (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-semibold">Marcaciones de hoy</h3>
+                  {badge(active.state)}
+                </div>
+                {events.map((e) => {
+                  const mark = markFor(active.day, e.id);
+                  return (
+                    <div
+                      key={e.id}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-700"
+                    >
+                      <div>
+                        <b>{e.event_type_label}</b>
+                        <p className={muted}>
+                          Programada a las {e.expected_time}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        {mark ? (
+                          <>
+                            <b>{mark.time}</b>
+                            <p>
+                              {mark.status_label} · {mark.source}
+                            </p>
+                          </>
+                        ) : manual ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            aria-label={
+                              "Registrar " +
+                              e.event_type_label +
+                              " de " +
+                              e.expected_time
+                            }
+                            onClick={() => setTarget(e)}
+                          >
+                            Registrar
+                          </Button>
+                        ) : (
+                          <span>Sin marcación</span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+                {active.day?.marks
+                  .filter((m) => !events.some((e) => e.id === m.event_id))
+                  .map((m) => (
+                    <p className="rounded-lg bg-muted p-3 text-sm" key={m.id}>
+                      {m.type === "entry" ? "Entrada" : "Salida"} · {m.time} ·{" "}
+                      {m.status_label} · {m.source} · Sin evento en el horario
+                      actual
+                    </p>
+                  ))}
+                {!events.length && !active.day?.marks.length && (
+                  <p>Sin marcaciones ni horario disponible.</p>
+                )}
               </div>
-              {events.map((e) => {
-                const mark = markFor(active.day, e.id);
-                return (
-                  <div
-                    key={e.id}
-                    className="flex justify-between gap-3 rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-700"
-                  >
-                    <div>
-                      <b>{e.event_type_label}</b>
-                      <p className={muted}>
-                        Programada a las {e.expected_time}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      {mark ? (
-                        <>
-                          <b>{mark.time}</b>
-                          <p>
-                            {mark.status_label} · {mark.source}
-                          </p>
-                        </>
-                      ) : (
-                        <span>Sin marcación</span>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-              {active.day?.marks
-                .filter((m) => !events.some((e) => e.id === m.event_id))
-                .map((m) => (
-                  <p className="rounded-lg bg-muted p-3 text-sm" key={m.id}>
-                    {m.type === "entry" ? "Entrada" : "Salida"} · {m.time} ·{" "}
-                    {m.status_label} · {m.source} · Sin evento en el horario
-                    actual
-                  </p>
-                ))}
-              {!events.length && !active.day?.marks.length && (
-                <p>Sin marcaciones ni horario disponible.</p>
-              )}
-            </div>
+            )}
           </DialogContent>
         )}
       </Dialog>
