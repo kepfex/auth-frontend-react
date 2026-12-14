@@ -1,3 +1,4 @@
+import { Justifications } from "./Justifications";
 import { ManualForm } from "./ManualForm";
 import { useAccess } from "@/features/users/accounts";
 import { Button } from "@/components/ui/button";
@@ -68,8 +69,11 @@ export function DailyPanel({
   const { can } = useAccess();
   const [target, setTarget] = useState<Event | null>(null);
   const [busy, setBusy] = useState(false);
+  const [justify, setJustify] = useState(false);
+  const accessible = can("justificaciones.ver") || can("justificaciones.crear");
   const manual = can("asistencia.registrar_manual");
   function close() {
+    setJustify(false);
     setTarget(null);
     setSelected(null);
   }
@@ -235,7 +239,7 @@ export function DailyPanel({
           <DialogContent
             showCloseButton={!busy}
             onInteractOutside={(e) => {
-              if (target) e.preventDefault();
+              if (target || justify) e.preventDefault();
             }}
             className="max-h-[90dvh] overflow-y-auto sm:max-w-lg"
           >
@@ -243,10 +247,20 @@ export function DailyPanel({
               <DialogTitle>{name(active.p)}</DialogTitle>
               <DialogDescription>
                 {room} · {active.p.student_code} ·{" "}
-                {date.split("-").reverse().join("/")}
+                {justify
+                  ? "Justificaciones"
+                  : date.split("-").reverse().join("/")}
               </DialogDescription>
             </DialogHeader>
-            {target && manual ? (
+            {justify && accessible ? (
+              <Justifications
+                enrollment={active.p.enrollment_id}
+                today={date}
+                busy={busy}
+                setBusy={setBusy}
+                back={() => setJustify(false)}
+              />
+            ) : target && manual ? (
               <ManualForm
                 enrollment={active.p.enrollment_id}
                 date={date}
@@ -264,6 +278,16 @@ export function DailyPanel({
                   <h3 className="font-semibold">Marcaciones de hoy</h3>
                   {badge(active.state)}
                 </div>
+                {accessible && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => setJustify(true)}
+                  >
+                    Justificaciones
+                  </Button>
+                )}
                 {events.map((e) => {
                   const mark = markFor(active.day, e.id);
                   return (
