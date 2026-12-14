@@ -16,7 +16,13 @@ import {
 } from "@/components/ui/dialog";
 import { roleNames, useAccess } from "@/features/users/accounts";
 import { getApiErrorMessage } from "@/utils/api-error";
-import { differences, groups, label, type Role } from "./matrix";
+import {
+  differences,
+  groups,
+  label,
+  missingRequirements,
+  type Role,
+} from "./matrix";
 
 const endpoint = "/role-matrix";
 const normalize = (s: string) =>
@@ -82,6 +88,7 @@ function Matrix({
   const role = draft?.role ?? roles.find((r) => r.name === name) ?? roles[0];
   const values = draft?.values ?? role.permissions;
   const { added, removed } = differences(role, values);
+  const missing = missingRequirements(role, values);
   const count = added.length + removed.length;
   const [filter, setFilter] = useState("");
   const [module, setModule] = useState("");
@@ -122,7 +129,7 @@ function Matrix({
     );
   }
   async function save() {
-    if (!count || busy) return;
+    if (!count || busy || missing.length) return;
     setBusy(true);
     try {
       await apiClient.put(endpoint + "/" + role.name, {
@@ -228,7 +235,7 @@ function Matrix({
                 Descartar
               </Button>
               <Button
-                disabled={busy}
+                disabled={busy || !!missing.length}
                 onClick={() => {
                   setError("");
                   setConflict(false);
@@ -240,6 +247,28 @@ function Matrix({
             </div>
           )}
         </div>
+        {missing.length > 0 && (
+          <div
+            role="alert"
+            className="mx-4 mb-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100"
+          >
+            <p className="font-semibold">Permisos que dependen de otros</p>
+            <ul className="my-1 list-disc pl-5">
+              {missing.map(([permission, required]) => (
+                <li key={permission}>
+                  {label(permission).group} · {label(permission).action}{" "}
+                  requiere «{label(required).action}».
+                </li>
+              ))}
+            </ul>
+            {editable && (
+              <p>
+                Activa el permiso requerido o desmarca las acciones que dependen
+                de él.
+              </p>
+            )}
+          </div>
+        )}
         <div className="max-h-[56dvh] overflow-auto border-t border-slate-200 dark:border-slate-700">
           <table className="w-full text-sm">
             <thead className="sticky top-0 z-10 bg-muted">
@@ -372,7 +401,8 @@ function Matrix({
                       (i ? "text-rose-600" : "text-emerald-600")
                     }
                   >
-                    {i ? "Permisos por retirar" : "Permisos por agregar"} ({list.length})
+                    {i ? "Permisos por retirar" : "Permisos por agregar"} (
+                    {list.length})
                   </h3>
                   {list.map((p) => (
                     <p className="py-1 text-sm" key={p}>

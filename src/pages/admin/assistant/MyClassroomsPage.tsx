@@ -204,9 +204,10 @@ function RoomDetail({
 }) {
   const { can } = useAccess();
   const [term, setTerm] = useState("");
+  const daily = can("asistencia.asignada") || can("asistencia.ver");
   const result = useQuery({
     ...options,
-    queryKey,
+    queryKey: [...queryKey, daily],
     queryFn: async ({ signal }) =>
       (
         await apiClient.get<Roster>(endpoint + "/" + room.id + "/students", {
@@ -219,7 +220,6 @@ function RoomDetail({
   const { data, schedule } = result.data;
   const events = todayEvents(schedule, result.data.weekday ?? weekday);
   const { attendance, date, schedule_reason } = result.data;
-  const showDaily = can("asistencia.asignada") || can("asistencia.ver");
   const visible = filterRoster(data, term);
   return (
     <div className="min-w-0 space-y-4">
@@ -279,7 +279,7 @@ function RoomDetail({
           </div>
         )}
       </div>
-      {showDaily && date && attendance && data.length > 0 ? (
+      {daily && date && attendance && data.length > 0 ? (
         <DailyPanel
           room={roomName(room)}
           key={date}

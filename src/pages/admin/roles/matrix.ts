@@ -2,6 +2,7 @@ export type Role = {
   name: string;
   users: number;
   allowed: string[];
+  requires?: Record<string, string>;
   permissions: string[];
 };
 export const groups: Record<string, string> = {
@@ -48,4 +49,11 @@ export function differences(role: Role, selected: string[]) {
       (p) => role.allowed.includes(p) && !selected.includes(p),
     ),
   };
+}
+
+export function missingRequirements(role: Role, selected: string[]) {
+  return Object.entries(role.requires ?? {}).filter(
+    ([permission, required]) =>
+      selected.includes(permission) && !selected.includes(required),
+  );
 }
