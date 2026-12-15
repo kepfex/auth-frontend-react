@@ -94,7 +94,7 @@ export function updateFilter(
     next.grade_section_id = "";
   return next;
 }
-export const roomName = (room: Room) => room.grade + " " + room.section;
+export const roomName = (room: Pick<Room, "grade" | "section">) => room.grade + " " + room.section;
 export function choices(rooms: Room[], year: number | null, f: Filters) {
   const inYear = rooms.filter(
     (r) => r.year_id === Number(f.academic_year_id || year),

@@ -2,6 +2,7 @@ import { canVisit } from "@/router/access";
 import { useAccess } from "@/features/users/accounts";
 import type { MenuGroup } from "@/layouts/schemas/layout.schema";
 import {
+  ContactRound,
   CalendarDays,
   ChartNoAxesCombined,
   BriefcaseBusiness,
@@ -71,6 +72,12 @@ const MENU_GROUPS: MenuGroup[] = [
         label: "Asistencia mensual",
         icon: CalendarDays,
         path: "/admin/reports/monthly",
+      },
+      {
+        id: "individual-report",
+        label: "Historial del estudiante",
+        icon: ContactRound,
+        path: "/admin/reports/individual",
       },
     ],
   },

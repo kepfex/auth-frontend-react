@@ -66,7 +66,7 @@ export function DayDetail({
   close,
 }: {
   row: Row;
-  room: Room;
+  room: Pick<Room, "grade" | "section" | "level" | "shift">;
   date: string;
   close: () => void;
 }) {

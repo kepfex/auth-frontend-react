@@ -1,5 +1,6 @@
 import { Allowed } from "@/router/guards/Allowed";
-import { Eye, MoreHorizontal, Pencil } from "lucide-react";
+import { Link } from "react-router-dom";
+import { CalendarDays, Eye, MoreHorizontal, Pencil } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
@@ -123,6 +124,15 @@ export const StudentTable = ({
                       <Eye className="size-4" />
                       Ver detalle
                     </DropdownMenuItem>
+
+                    <Allowed path="/admin/reports/individual">
+                      <DropdownMenuItem asChild>
+                        <Link to={`/admin/reports/individual?student_id=${student.id}`}>
+                          <CalendarDays className="size-4" />
+                          Historial de asistencia
+                        </Link>
+                      </DropdownMenuItem>
+                    </Allowed>
 
                     <Allowed permission="estudiantes.editar"><DropdownMenuItem onClick={() => onEdit(student)}>
                       <Pencil className="size-4" />

@@ -22,6 +22,7 @@ const shortcuts = [
   { path: "/admin/attendance-closures", label: "Cierre diario", icon: CalendarCheck },
   { path: "/admin/reports/daily", label: "Asistencia diaria", icon: ChartNoAxesCombined },
   { path: "/admin/reports/monthly", label: "Asistencia mensual", icon: CalendarDays },
+  { path: "/admin/reports/individual", label: "Historial del estudiante", icon: Contact },
   { path: "/admin/my-classrooms", label: "Mis aulas", icon: School },
   { path: "/admin/students", label: "Estudiantes", icon: GraduationCap },
   { path: "/admin/enrollments", label: "Matrículas", icon: BookOpen },
