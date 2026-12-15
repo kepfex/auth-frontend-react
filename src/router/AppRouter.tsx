@@ -10,6 +10,7 @@ import { AcademicYearsPage } from "@/pages/admin/academic-years/AcademicYearsPag
 import { AcademicStructurePage } from "@/pages/admin/academic-structure/AcademicStructurePage";
 import { ClassroomsPage } from "@/pages/admin/classrooms/ClassroomsPage";
 import { IndividualPage } from "@/pages/admin/reports/IndividualPage";
+import { IncidentsPage } from "@/pages/admin/reports/IncidentsPage";
 import { MonthlyPage } from "@/pages/admin/reports/MonthlyPage";
 import { DailyReportPage } from "@/pages/admin/reports/DailyReportPage";
 import { ClosurePage } from "@/pages/admin/closures/ClosurePage";
@@ -48,6 +49,7 @@ export const AppRouter = () => (
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<DashboardPage />} />
           <Route path="reports/individual" element={<IndividualPage />} />
+          <Route path="reports/incidents" element={<IncidentsPage />} />
           <Route path="reports/monthly" element={<MonthlyPage />} />
           <Route path="reports/daily" element={<DailyReportPage />} />
           <Route path="attendance-closures" element={<ClosurePage />} />
