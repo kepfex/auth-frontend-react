@@ -40,7 +40,7 @@ const actions: Record<string, string> = {
   revisar: "Revisar",
   simular: "Simular cierre",
   ejecutar: "Ejecutar cierre",
-  reprocesar: "Reprocesar cierre (reservado)",
+  reprocesar: "Corregir y reprocesar jornadas cerradas",
   ver_errores: "Ver detalle por matrícula y errores",
 };
 export function label(key: string) {

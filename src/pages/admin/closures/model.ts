@@ -122,3 +122,46 @@ export function place(run: Run) {
     : "Toda la institución";
 }
 export const opts = { retry: false, gcTime: 0 } as const;
+
+export type CorrectionEvent = {
+  id: number;
+  label: string;
+  start: string;
+  end: string;
+  time: string | null;
+  source: string | null;
+};
+export type CorrectionDay = {
+  student: string;
+  date: string;
+  original: string;
+  status: string;
+  version: number;
+  blocked: boolean;
+  events: CorrectionEvent[];
+  history: {
+    id: number;
+    actor: string;
+    reason: string;
+    at: string;
+    event: string;
+    old_time: string | null;
+    new_time: string;
+    before: string;
+    after: string;
+  }[];
+};
+export function projectedStatus(events: CorrectionEvent[], id: number) {
+  return events.every((e) => e.time || e.id === id) ? "present" : "partial";
+}
+export function canCorrect(outcome: string, can: (key: string) => boolean) {
+  return (
+    ["absent", "present", "partial"].includes(outcome) &&
+    [
+      "cierres.ver",
+      "cierres.ver_errores",
+      "cierres.reprocesar",
+      "asistencia.ver",
+    ].every(can)
+  );
+}

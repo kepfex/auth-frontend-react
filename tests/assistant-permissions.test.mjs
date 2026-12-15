@@ -49,7 +49,7 @@ test("La matriz identifica cierres y exige consulta para simular o ver errores",
   };
   assert.equal(label("cierres.ver").group, "Cierre diario de asistencia");
   assert.equal(label("cierres.ejecutar").action, "Ejecutar cierre");
-  assert.match(label("cierres.reprocesar").action, /reservado/);
+  assert.equal(label("cierres.reprocesar").action, "Corregir y reprocesar jornadas cerradas");
   const selected = ["cierres.simular", "cierres.ver_errores"];
   assert.equal(missingRequirements(role, selected).length, 2);
   assert.deepEqual(missingRequirements(role, [...selected, "cierres.ver"]), []);

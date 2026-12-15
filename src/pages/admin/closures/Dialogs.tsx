@@ -1,3 +1,4 @@
+import { Correction } from "./Correction";
 import { opts } from "./model";
 import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -29,6 +30,7 @@ import {
   type Preview,
   type Run,
   type Item,
+  canCorrect,
   origins,
   outcomes,
   reason,
@@ -269,6 +271,7 @@ export function Detail({ id, close }: { id: number; close: () => void }) {
   const details = can("cierres.ver_errores");
   const [filter, select] = useState<string | null>(null);
   const [page, change] = useState(1);
+  const [editing, edit] = useState<Item | null>(null);
   const show = details && filter !== null;
   const run = useQuery({
     ...opts,
@@ -293,6 +296,15 @@ export function Detail({ id, close }: { id: number; close: () => void }) {
       ).data,
   });
   const data = run.data;
+  if (editing && canCorrect(editing.outcome, can))
+    return (
+      <Correction
+        run={id}
+        item={editing}
+        viewer={viewer}
+        back={() => edit(null)}
+      />
+    );
   function view(value: string | null) {
     change(1);
     select(value);
@@ -327,7 +339,7 @@ export function Detail({ id, close }: { id: number; close: () => void }) {
               value={filter ?? ""}
               onChange={(e) => view(e.target.value)}
             >
-              <option value="">Todos los resultados</option>
+              <option value="">Todos los resultados originales</option>
               <option value="review">Para revisión</option>
               {Object.entries(outcomes).map(([v, t]) => (
                 <option key={v} value={v}>
@@ -360,6 +372,16 @@ export function Detail({ id, close }: { id: number; close: () => void }) {
                         Aula #{i.grade_section_id}
                         {i.reason && " · " + reason(i.reason)}
                       </div>
+                      {canCorrect(i.outcome, can) && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="mt-2"
+                          onClick={() => edit(i)}
+                        >
+                          Revisar jornada
+                        </Button>
+                      )}
                     </div>
                   ))}
                   {!items.data.data.length && (
