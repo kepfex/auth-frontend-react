@@ -1,7 +1,7 @@
 import { Allowed } from "@/router/guards/Allowed";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertCircle, BookOpen, CalendarDays, Plus, ArrowRightLeft } from "lucide-react";
+import { AlertCircle, BookOpen, CalendarDays, Plus, ArrowRightLeft, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -326,7 +326,7 @@ export function EnrollmentsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Matrículas</h1>
 
@@ -337,6 +337,13 @@ export function EnrollmentsPage() {
         </div>
 
         <div className="flex flex-wrap gap-2">
+          <Allowed path="/admin/enrollments/bulk">
+            <Button variant="outline" asChild>
+              <Link to="/admin/enrollments/bulk">
+                <Users /> Matrícula masiva
+              </Link>
+            </Button>
+          </Allowed>
           <Allowed path="/admin/enrollments/continuity">
             <Button variant="outline" asChild>
               <Link to="/admin/enrollments/continuity">

@@ -22,6 +22,7 @@ import { StudentsPage } from "@/pages/admin/students/StudentsPage";
 import { StudentCreatePage } from "@/pages/admin/students/StudentCreatePage";
 import { StudentGuardianSetupPage } from "@/pages/admin/students/StudentGuardianSetupPage";
 import { StudentDetailPage } from "@/pages/admin/students/StudentDetailPage";
+import { BulkEnrollmentPage } from "@/pages/admin/enrollments/BulkEnrollmentPage";
 import { ContinuityPage } from "@/pages/admin/enrollments/ContinuityPage";
 import { EnrollmentsPage } from "@/pages/admin/enrollments/EnrollmentsPage";
 import { NewEnrollmentPage } from "@/pages/admin/enrollments/NewEnrollmentPage";
@@ -79,6 +80,7 @@ export const AppRouter = () => (
           <Route path="students/:studentId" element={<StudentDetailPage />} />
 
           <Route path="enrollments" element={<EnrollmentsPage />} />
+          <Route path="enrollments/bulk" element={<BulkEnrollmentPage />} />
           <Route path="enrollments/continuity" element={<ContinuityPage />} />
           <Route path="enrollments/new" element={<NewEnrollmentPage />} />
 
