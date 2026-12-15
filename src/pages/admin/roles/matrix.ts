@@ -18,6 +18,7 @@ export const groups: Record<string, string> = {
   personal: "Personal",
   asignaciones: "Asignaciones de auxiliares",
   asistencia: "Asistencia",
+  cierres: "Cierre diario de asistencia",
   justificaciones: "Justificaciones",
   usuarios: "Usuarios",
   roles: "Roles y permisos",
@@ -37,6 +38,10 @@ const actions: Record<string, string> = {
   restablecer_clave: "Restablecer contraseña",
   asignar_roles: "Asignar roles",
   revisar: "Revisar",
+  simular: "Simular cierre",
+  ejecutar: "Ejecutar cierre",
+  reprocesar: "Reprocesar cierre (reservado)",
+  ver_errores: "Ver detalle por matrícula y errores",
 };
 export function label(key: string) {
   const [group, action] = key.split(".");

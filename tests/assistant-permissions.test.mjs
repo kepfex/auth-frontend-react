@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { missingRequirements } from "../src/pages/admin/roles/matrix.ts";
+import { label, missingRequirements } from "../src/pages/admin/roles/matrix.ts";
 
 const rooms = "asignaciones.propias";
 const daily = "asistencia.asignada";
@@ -38,4 +38,19 @@ test("Respeta las reglas recibidas para cada rol", () => {
   assert.deepEqual(missingRequirements({ requires: { x: "y" } }, ["x"]), [
     ["x", "y"],
   ]);
+});
+
+test("La matriz identifica cierres y exige consulta para simular o ver errores", () => {
+  const role = {
+    requires: {
+      "cierres.simular": "cierres.ver",
+      "cierres.ver_errores": "cierres.ver",
+    },
+  };
+  assert.equal(label("cierres.ver").group, "Cierre diario de asistencia");
+  assert.equal(label("cierres.ejecutar").action, "Ejecutar cierre");
+  assert.match(label("cierres.reprocesar").action, /reservado/);
+  const selected = ["cierres.simular", "cierres.ver_errores"];
+  assert.equal(missingRequirements(role, selected).length, 2);
+  assert.deepEqual(missingRequirements(role, [...selected, "cierres.ver"]), []);
 });
