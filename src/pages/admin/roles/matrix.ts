@@ -11,6 +11,7 @@ export const groups: Record<string, string> = {
   aulas: "Aulas",
   horarios: "Horarios",
   estudiantes: "Estudiantes",
+  importaciones: "Importaciones",
   matriculas: "Matrículas",
   personas: "Personas",
   apoderados: "Apoderados",
@@ -26,6 +27,11 @@ export const groups: Record<string, string> = {
 };
 const actions: Record<string, string> = {
   ver: "Consultar",
+  importar: "Importar desde Excel",
+  masiva: "Matricular en grupo",
+  continuidad: "Matricular por continuidad",
+  cancelar: "Cancelar importaciones",
+  descargar_errores: "Descargar observaciones",
   gestionar: "Gestionar",
   crear: "Crear",
   editar: "Editar",
