@@ -4,6 +4,7 @@ import {
   BookOpen,
   CalendarClock,
   CalendarCheck,
+  ChartNoAxesCombined,
   Contact,
   GraduationCap,
   School,
@@ -18,6 +19,7 @@ import { canVisit } from "@/router/access";
 
 const shortcuts = [
   { path: "/admin/attendance-closures", label: "Cierre diario", icon: CalendarCheck },
+  { path: "/admin/reports/daily", label: "Asistencia diaria", icon: ChartNoAxesCombined },
   { path: "/admin/my-classrooms", label: "Mis aulas", icon: School },
   { path: "/admin/students", label: "Estudiantes", icon: GraduationCap },
   { path: "/admin/enrollments", label: "Matrículas", icon: BookOpen },

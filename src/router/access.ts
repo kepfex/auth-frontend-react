@@ -11,6 +11,7 @@ const enrollment = [
 ];
 const routes: Record<string, string[]> = {
   "/admin": [],
+  "/admin/reports/daily": ["reportes.ver", "reportes.diario"],
   "/admin/attendance-closures": ["cierres.ver"],
   "/admin/my-classrooms": ["asignaciones.propias"],
   "/kiosk/attendance": [],

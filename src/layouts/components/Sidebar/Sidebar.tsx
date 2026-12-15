@@ -2,6 +2,7 @@ import { canVisit } from "@/router/access";
 import { useAccess } from "@/features/users/accounts";
 import type { MenuGroup } from "@/layouts/schemas/layout.schema";
 import {
+  ChartNoAxesCombined,
   BriefcaseBusiness,
   CalendarClock,
   CalendarCheck,
@@ -52,6 +53,17 @@ const MENU_GROUPS: MenuGroup[] = [
         label: "Cierre diario",
         icon: CalendarCheck,
         path: "/admin/attendance-closures",
+      },
+    ],
+  },
+  {
+    groupTitle: "Reportes y seguimiento",
+    items: [
+      {
+        id: "daily-report",
+        label: "Asistencia diaria",
+        icon: ChartNoAxesCombined,
+        path: "/admin/reports/daily",
       },
     ],
   },
