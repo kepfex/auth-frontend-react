@@ -35,7 +35,7 @@ export function PeriodReport<
 }: {
   user: number;
   permissions?: string[];
-  endpoint: "incidents" | "justifications" | "statistics";
+  endpoint: "incidents" | "justifications" | "statistics" | "risk";
   initial: (today: string) => C;
   title: string;
   description: string;
@@ -246,7 +246,7 @@ export function PeriodReport<
             Aplicar
           </Button>
         </div>
-        {stats && !dirty && !more && selection && (
+        {(stats || endpoint === "risk") && !dirty && !more && selection && (
           <p className={muted + " @3xl:col-span-2"}>
             Filtro aplicado al panel · {selection}
           </p>
