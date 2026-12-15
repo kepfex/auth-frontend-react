@@ -247,6 +247,14 @@ function Matrix({
             </div>
           )}
         </div>
+        {module === "reportes" && (
+          <p className="mx-4 mb-3 rounded-lg bg-muted px-3 py-2 text-sm">
+            {name === "auxiliar"
+              ? "El auxiliar solo podrá consultar las aulas que tenía asignadas en la fecha de cada jornada."
+              : "El alcance institucional permite consultar todas las aulas para los reportes habilitados."}{" "}
+            Para exportar, el mismo rol debe permitir tanto el reporte como el formato.
+          </p>
+        )}
         {missing.length > 0 && (
           <div
             role="alert"
@@ -257,7 +265,7 @@ function Matrix({
               {missing.map(([permission, required]) => (
                 <li key={permission}>
                   {label(permission).group} · {label(permission).action}{" "}
-                  requiere «{label(required).action}».
+                  requiere «{label(required).group} · {label(required).action}».
                 </li>
               ))}
             </ul>
