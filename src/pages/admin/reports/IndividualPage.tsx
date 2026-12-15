@@ -162,6 +162,7 @@ function Report({
             data?.profile && (
               <StudentHistory
                 key={year + "-" + student}
+                year={year}
                 profile={data.profile}
                 assigned={data.scope === "assigned"}
               />

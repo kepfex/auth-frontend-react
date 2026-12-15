@@ -1,3 +1,4 @@
+import { ExcelButton } from "./ExcelButton";
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { SlidersHorizontal, RotateCcw } from "lucide-react";
@@ -22,7 +23,7 @@ type Base = { from: string; to: string; q: string } & Record<
 >;
 export function PeriodReport<
   C extends Base,
-  Data extends { rooms: Room[]; year_id: number | null },
+  Data extends { rooms: Room[]; year_id: number | null; result: unknown },
 >({
   user,
   permissions,
@@ -98,9 +99,17 @@ export function PeriodReport<
   }
   return (
     <div className="@container mx-auto max-w-7xl min-w-0 space-y-4">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        <p className={muted}>{description}</p>
+      <header className="flex flex-wrap gap-3 items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          <p className={muted}>{description}</p>
+        </div>
+        {!dirty && !report.isError && data?.result != null && (
+          <ExcelButton
+            report={endpoint}
+            params={params as Record<string, string | number>}
+          />
+        )}
       </header>
       <form
         className={

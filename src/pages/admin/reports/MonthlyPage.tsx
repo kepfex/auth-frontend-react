@@ -1,3 +1,4 @@
+import { ExcelButton } from "./ExcelButton";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -148,18 +149,23 @@ function Report({ user }: { user: number }) {
             Revisa las jornadas y los totales de un aula por mes.
           </p>
         </div>
-        <Button
-          disabled={!valid || list.isFetching || report.isFetching}
-          onClick={() => void refresh()}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white"
-        >
-          <RefreshCw
-            className={
-              list.isFetching || report.isFetching ? "animate-spin" : ""
-            }
-          />
-          Actualizar
-        </Button>
+        <div className="flex gap-2 flex-wrap">
+          {room && matrix && !report.isError && !list.isError && (
+            <ExcelButton report="monthly" params={params} />
+          )}
+          <Button
+            disabled={!valid || list.isFetching || report.isFetching}
+            onClick={() => void refresh()}
+            className="bg-indigo-600 hover:bg-indigo-700 text-white"
+          >
+            <RefreshCw
+              className={
+                list.isFetching || report.isFetching ? "animate-spin" : ""
+              }
+            />
+            Actualizar
+          </Button>
+        </div>
       </header>
       <div
         className={

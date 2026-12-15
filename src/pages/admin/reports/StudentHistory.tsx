@@ -1,3 +1,4 @@
+import { ExcelButton } from "./ExcelButton";
 import { useState } from "react";
 import {
   CalendarDays,
@@ -181,9 +182,11 @@ function RecordList({
   );
 }
 export function StudentHistory({
+  year,
   profile: p,
   assigned,
 }: {
+  year: number;
   profile: Profile;
   assigned: boolean;
 }) {
@@ -310,19 +313,25 @@ export function StudentHistory({
             </button>
           ))}
         </div>
-        <select
-          aria-label="Período del historial"
-          className={field}
-          value={period}
-          onChange={(e) => setPeriod(e.target.value)}
-        >
-          <option value="">Todo el año</option>
-          {months.map((month) => (
-            <option key={month} value={month}>
-              {monthName(month)}
-            </option>
-          ))}
-        </select>
+        <div className="flex gap-2 flex-wrap">
+          <select
+            aria-label="Período del historial"
+            className={field}
+            value={period}
+            onChange={(e) => setPeriod(e.target.value)}
+          >
+            <option value="">Todo el año</option>
+            {months.map((month) => (
+              <option key={month} value={month}>
+                {monthName(month)}
+              </option>
+            ))}
+          </select>
+          <ExcelButton
+            report="individual"
+            params={{ academic_year_id: year, student_id: p.id, period }}
+          />
+        </div>
       </div>
       {active === "Calendario" ? (
         <>
