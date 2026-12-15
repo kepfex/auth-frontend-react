@@ -3,6 +3,7 @@ import {
   ArrowUpRight,
   BookOpen,
   CalendarClock,
+  CalendarCheck,
   Contact,
   GraduationCap,
   School,
@@ -16,6 +17,7 @@ import { useAccess } from "@/features/users/accounts";
 import { canVisit } from "@/router/access";
 
 const shortcuts = [
+  { path: "/admin/attendance-closures", label: "Cierre diario", icon: CalendarCheck },
   { path: "/admin/my-classrooms", label: "Mis aulas", icon: School },
   { path: "/admin/students", label: "Estudiantes", icon: GraduationCap },
   { path: "/admin/enrollments", label: "Matrículas", icon: BookOpen },

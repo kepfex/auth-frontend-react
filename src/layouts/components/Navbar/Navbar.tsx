@@ -21,6 +21,7 @@ export default function Navbar({
   const { can } = useAccess();
   const usersPage = useMatch("/admin/users");
   const rolesPage = useMatch("/admin/roles");
+  const closures = useMatch("/admin/attendance-closures");
   const ownRooms = useMatch("/admin/my-classrooms");
   return (
     <header className="h-16 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6 transition-colors">
@@ -53,7 +54,7 @@ export default function Navbar({
 
       {/* Right Section: Theme Selector & User Profile */}
       <div className="flex items-center space-x-3 sm:space-x-4">
-        {can("configuracion.ver") && !ownRooms && !usersPage && !rolesPage && (
+        {can("configuracion.ver") && !closures && !ownRooms && !usersPage && !rolesPage && (
           <>
             <AcademicYearSelector />
             <EducationalLevelSelector />

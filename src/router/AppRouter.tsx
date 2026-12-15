@@ -9,6 +9,7 @@ import AdminLayout from "@/layouts/AdminLayout";
 import { AcademicYearsPage } from "@/pages/admin/academic-years/AcademicYearsPage";
 import { AcademicStructurePage } from "@/pages/admin/academic-structure/AcademicStructurePage";
 import { ClassroomsPage } from "@/pages/admin/classrooms/ClassroomsPage";
+import { ClosurePage } from "@/pages/admin/closures/ClosurePage";
 import { MyClassroomsPage } from "@/pages/admin/assistant/MyClassroomsPage";
 import { StudentsPage } from "@/pages/admin/students/StudentsPage";
 import { StudentCreatePage } from "@/pages/admin/students/StudentCreatePage";
@@ -43,6 +44,7 @@ export const AppRouter = () => (
         {/* Rutas administrativas */}
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<DashboardPage />} />
+          <Route path="attendance-closures" element={<ClosurePage />} />
           <Route path="my-classrooms" element={<MyClassroomsPage />} />
           <Route path="academic-years" element={<AcademicYearsPage />} />
           <Route

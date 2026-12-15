@@ -4,6 +4,7 @@ import type { MenuGroup } from "@/layouts/schemas/layout.schema";
 import {
   BriefcaseBusiness,
   CalendarClock,
+  CalendarCheck,
   ClipboardList,
   GraduationCap,
   HouseCog,
@@ -29,12 +30,34 @@ const MENU_GROUPS: MenuGroup[] = [
         icon: LayoutDashboard,
         path: "/admin",
       },
+    ],
+  },
+  {
+    groupTitle: "Operación diaria",
+    items: [
+      {
+        id: "attendance-kiosk",
+        label: "Kiosco QR",
+        icon: ScanQrCodeIcon,
+        path: "/kiosk/attendance",
+      },
       {
         id: "my-classrooms",
         label: "Mis aulas",
         icon: School,
         path: "/admin/my-classrooms",
       },
+      {
+        id: "attendance-closures",
+        label: "Cierre diario",
+        icon: CalendarCheck,
+        path: "/admin/attendance-closures",
+      },
+    ],
+  },
+  {
+    groupTitle: "Gestión escolar",
+    items: [
       {
         id: "students",
         label: "Estudiantes",
@@ -54,17 +77,16 @@ const MENU_GROUPS: MenuGroup[] = [
         path: "/admin/attendance-settings",
       },
       {
-        id: "attendance-kiosk",
-        label: "Kiosco QR",
-        icon: ScanQrCodeIcon,
-        path: "/kiosk/attendance",
-      },
-      {
         id: "credentials",
         label: "Credenciales escolares",
         icon: IdCard,
         path: "/admin/credentials",
       },
+    ],
+  },
+  {
+    groupTitle: "Personal y configuración",
+    items: [
       {
         id: "employees",
         label: "Empleados",
