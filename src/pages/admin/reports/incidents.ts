@@ -40,7 +40,7 @@ export function initial(today: string) {
   };
 }
 export type Criteria = ReturnType<typeof initial>;
-export function query(f: Criteria, page: number) {
+export function query(f: Record<string, string>, page: number) {
   return {
     ...Object.fromEntries(
       Object.entries(f)
