@@ -1,4 +1,4 @@
-import { ExcelButton } from "./ExcelButton";
+import { ExportButtons } from "./ExportButtons";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -151,7 +151,7 @@ function Report({ user }: { user: number }) {
         </div>
         <div className="flex gap-2 flex-wrap">
           {room && matrix && !report.isError && !list.isError && (
-            <ExcelButton report="monthly" params={params} />
+            <ExportButtons report="monthly" params={params} />
           )}
           <Button
             disabled={!valid || list.isFetching || report.isFetching}

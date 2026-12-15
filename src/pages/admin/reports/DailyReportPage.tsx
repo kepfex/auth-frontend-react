@@ -1,4 +1,4 @@
-import { ExcelButton } from "./ExcelButton";
+import { ExportButtons } from "./ExportButtons";
 import { useEffect, useState } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import {
@@ -188,7 +188,9 @@ function ReportView({ user }: { user: number }) {
           </p>
         </div>
         <div className="flex gap-2 flex-wrap">
-          {!loading && result && <ExcelButton report="daily" params={params} />}
+          {!loading && result && (
+            <ExportButtons report="daily" params={params} />
+          )}
           <Button variant="outline" onClick={reset}>
             <RotateCcw />
             Limpiar filtros

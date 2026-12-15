@@ -1,4 +1,4 @@
-import { ExcelButton } from "./ExcelButton";
+import { ExportButtons } from "./ExportButtons";
 import { useState } from "react";
 import {
   CalendarDays,
@@ -327,7 +327,7 @@ export function StudentHistory({
               </option>
             ))}
           </select>
-          <ExcelButton
+          <ExportButtons
             report="individual"
             params={{ academic_year_id: year, student_id: p.id, period }}
           />

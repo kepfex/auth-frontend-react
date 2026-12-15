@@ -1,3 +1,4 @@
+import { PdfButton } from "./PdfButton";
 import { useState } from "react";
 import { FileSpreadsheet, LoaderCircle } from "lucide-react";
 import { isAxiosError } from "axios";
@@ -12,7 +13,7 @@ import {
   type ExcelParams,
   type ExcelReport,
 } from "./excel";
-export function ExcelButton({
+function ExcelButton({
   report,
   params,
 }: {
@@ -78,5 +79,16 @@ export function ExcelButton({
       {busy ? <LoaderCircle className="animate-spin" /> : <FileSpreadsheet />}
       {busy ? "Generando…" : "Exportar Excel"}
     </Button>
+  );
+}
+export function ExportButtons(props: {
+  report: ExcelReport;
+  params: ExcelParams;
+}) {
+  return (
+    <>
+      <ExcelButton {...props} />
+      <PdfButton key={JSON.stringify(excelParams(props.params))} {...props} />
+    </>
   );
 }

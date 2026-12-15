@@ -1,4 +1,4 @@
-import { ExcelButton } from "./ExcelButton";
+import { ExportButtons } from "./ExportButtons";
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { SlidersHorizontal, RotateCcw } from "lucide-react";
@@ -105,7 +105,7 @@ export function PeriodReport<
           <p className={muted}>{description}</p>
         </div>
         {!dirty && !report.isError && data?.result != null && (
-          <ExcelButton
+          <ExportButtons
             report={endpoint}
             params={params as Record<string, string | number>}
           />
