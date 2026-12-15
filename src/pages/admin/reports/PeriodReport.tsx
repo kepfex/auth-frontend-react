@@ -35,7 +35,7 @@ export function PeriodReport<
 }: {
   user: number;
   permissions?: string[];
-  endpoint: "incidents" | "justifications";
+  endpoint: "incidents" | "justifications" | "statistics";
   initial: (today: string) => C;
   title: string;
   description: string;
@@ -50,7 +50,12 @@ export function PeriodReport<
   const [filters, apply] = useState(draft);
   const [page, change] = useState(1);
   const [more, toggle] = useState(false);
-  const params = query(filters, page);
+  const stats = endpoint === "statistics";
+  const params = stats
+    ? Object.fromEntries(
+        Object.entries(filters).filter(([k, v]) => k !== "q" && v !== ""),
+      )
+    : query(filters, page);
   const report = useQuery({
     queryKey: [endpoint, user, permissions, params],
     queryFn: async ({ signal }) =>
@@ -69,6 +74,15 @@ export function PeriodReport<
     ...empty,
     ...draft,
   });
+  const selection =
+    options.grade_section_id.get(draft.grade_section_id) ??
+    [
+      options.grade_id.get(draft.grade_id),
+      options.educational_level_id.get(draft.educational_level_id),
+      draft.shift,
+    ]
+      .filter(Boolean)
+      .join(" · ");
   const valid = validPeriod(draft.from, draft.to, today);
   const dirty = JSON.stringify(draft) !== JSON.stringify(filters);
   const datesChanged = draft.from !== filters.from || draft.to !== filters.to;
@@ -89,7 +103,12 @@ export function PeriodReport<
         <p className={muted}>{description}</p>
       </header>
       <form
-        className={panel + " p-4 space-y-4"}
+        className={
+          panel +
+          (stats
+            ? " p-4 grid @3xl:grid-cols-[1fr_auto] gap-3 items-end"
+            : " p-4 space-y-4")
+        }
         onSubmit={(e) => {
           e.preventDefault();
           if (valid) submit(draft);
@@ -98,7 +117,11 @@ export function PeriodReport<
         <div
           className={
             "grid grid-cols-1 @md:grid-cols-2 gap-3 " +
-            (endpoint === "incidents" ? "@4xl:grid-cols-5" : "@4xl:grid-cols-4")
+            (stats
+              ? ""
+              : endpoint === "incidents"
+                ? "@4xl:grid-cols-5"
+                : "@4xl:grid-cols-4")
           }
         >
           {(["from", "to"] as const).map((k) => (
@@ -128,11 +151,16 @@ export function PeriodReport<
         </div>
         {more &&
           (datesChanged ? (
-            <p className={muted}>
+            <p className={muted + (stats ? " @3xl:col-span-2 order-last" : "")}>
               Aplica el nuevo período para actualizar las aulas disponibles.
             </p>
           ) : (
-            <div className="grid gap-3 @md:grid-cols-2 @4xl:grid-cols-5">
+            <div
+              className={
+                "grid gap-3 @md:grid-cols-2 @4xl:grid-cols-5" +
+                (stats ? " @3xl:col-span-2 order-last" : "")
+              }
+            >
               {(Object.keys(fields) as (keyof typeof fields)[]).map((k) => (
                 <label key={k} className={style}>
                   {fields[k]}
@@ -181,15 +209,17 @@ export function PeriodReport<
             </div>
           ))}
         <div className="flex gap-2 flex-wrap items-center">
-          <input
-            type="search"
-            aria-label="Buscar estudiante"
-            placeholder="Nombre o código del estudiante"
-            className={field + " flex-1 basis-60"}
-            maxLength={80}
-            value={draft.q}
-            onChange={(e) => update("q", e.target.value)}
-          />
+          {!stats && (
+            <input
+              type="search"
+              aria-label="Buscar estudiante"
+              placeholder="Nombre o código del estudiante"
+              className={field + " flex-1 basis-60"}
+              maxLength={80}
+              value={draft.q}
+              onChange={(e) => update("q", e.target.value)}
+            />
+          )}
           <Button
             type="button"
             variant="outline"
@@ -216,6 +246,11 @@ export function PeriodReport<
             Aplicar
           </Button>
         </div>
+        {stats && !dirty && !more && selection && (
+          <p className={muted + " @3xl:col-span-2"}>
+            Filtro aplicado al panel · {selection}
+          </p>
+        )}
         {!valid && (
           <p role="alert">
             Elige un período de hasta 93 días, en orden y sin fechas futuras.

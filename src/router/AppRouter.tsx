@@ -12,6 +12,7 @@ import { ClassroomsPage } from "@/pages/admin/classrooms/ClassroomsPage";
 import { IndividualPage } from "@/pages/admin/reports/IndividualPage";
 import { IncidentsPage } from "@/pages/admin/reports/IncidentsPage";
 import { JustificationReportPage } from "@/pages/admin/reports/JustificationReportPage";
+import { StatisticsPage } from "@/pages/admin/reports/StatisticsPage";
 import { MonthlyPage } from "@/pages/admin/reports/MonthlyPage";
 import { DailyReportPage } from "@/pages/admin/reports/DailyReportPage";
 import { ClosurePage } from "@/pages/admin/closures/ClosurePage";
@@ -52,6 +53,7 @@ export const AppRouter = () => (
           <Route path="reports/individual" element={<IndividualPage />} />
           <Route path="reports/incidents" element={<IncidentsPage />} />
           <Route path="reports/justifications" element={<JustificationReportPage />} />
+          <Route path="reports/statistics" element={<StatisticsPage />} />
           <Route path="reports/monthly" element={<MonthlyPage />} />
           <Route path="reports/daily" element={<DailyReportPage />} />
           <Route path="attendance-closures" element={<ClosurePage />} />

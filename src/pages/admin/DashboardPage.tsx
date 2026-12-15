@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
   BookOpen,
+  ChartColumn,
   FileCheck2,
   ClockAlert,
   CalendarClock,
@@ -27,6 +28,7 @@ const shortcuts = [
   { path: "/admin/reports/individual", label: "Historial del estudiante", icon: Contact },
   { path: "/admin/reports/incidents", label: "Tardanzas y faltas", icon: ClockAlert },
   { path: "/admin/reports/justifications", label: "Justificaciones", icon: FileCheck2 },
+  { path: "/admin/reports/statistics", label: "Estadísticas", icon: ChartColumn },
   { path: "/admin/my-classrooms", label: "Mis aulas", icon: School },
   { path: "/admin/students", label: "Estudiantes", icon: GraduationCap },
   { path: "/admin/enrollments", label: "Matrículas", icon: BookOpen },

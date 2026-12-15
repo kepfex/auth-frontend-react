@@ -14,6 +14,7 @@ const routes: Record<string, string[]> = {
   "/admin/reports/individual": ["reportes.ver", "reportes.individual"],
   "/admin/reports/incidents": ["reportes.ver", "reportes.incidencias"],
   "/admin/reports/justifications": ["reportes.ver", "reportes.justificaciones"],
+  "/admin/reports/statistics": ["reportes.ver", "reportes.estadisticas", "reportes.institucional"],
   "/admin/reports/monthly": ["reportes.ver", "reportes.mensual"],
   "/admin/reports/daily": ["reportes.ver", "reportes.diario"],
   "/admin/attendance-closures": ["cierres.ver"],
