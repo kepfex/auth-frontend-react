@@ -2,6 +2,7 @@ import { canVisit } from "@/router/access";
 import { useAccess } from "@/features/users/accounts";
 import type { MenuGroup } from "@/layouts/schemas/layout.schema";
 import {
+  CalendarDays,
   ChartNoAxesCombined,
   BriefcaseBusiness,
   CalendarClock,
@@ -64,6 +65,12 @@ const MENU_GROUPS: MenuGroup[] = [
         label: "Asistencia diaria",
         icon: ChartNoAxesCombined,
         path: "/admin/reports/daily",
+      },
+      {
+        id: "monthly-report",
+        label: "Asistencia mensual",
+        icon: CalendarDays,
+        path: "/admin/reports/monthly",
       },
     ],
   },
