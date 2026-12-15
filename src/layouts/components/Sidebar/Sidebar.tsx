@@ -13,6 +13,7 @@ import {
   CalendarClock,
   CalendarCheck,
   ClipboardList,
+  FileSpreadsheet,
   GraduationCap,
   HouseCog,
   IdCard,
@@ -123,6 +124,12 @@ const MENU_GROUPS: MenuGroup[] = [
         label: "Matrículas",
         icon: ClipboardList,
         path: "/admin/enrollments",
+      },
+      {
+        id: "imports",
+        label: "Importar desde Excel",
+        icon: FileSpreadsheet,
+        path: "/admin/imports",
       },
       {
         id: "attendance-settings",

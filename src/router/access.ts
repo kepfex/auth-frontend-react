@@ -21,6 +21,7 @@ const routes: Record<string, string[]> = {
   "/admin/attendance-closures": ["cierres.ver"],
   "/admin/my-classrooms": ["asignaciones.propias"],
   "/kiosk/attendance": [],
+  "/admin/imports": ["importaciones.ver"],
   "/admin/students": ["estudiantes.ver"],
   "/admin/students/new": [
     "estudiantes.ver",

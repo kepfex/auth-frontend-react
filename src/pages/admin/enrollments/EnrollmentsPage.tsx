@@ -1,7 +1,9 @@
+import { allowed } from "../imports/school";
+import { useAccess } from "@/features/users/accounts";
 import { Allowed } from "@/router/guards/Allowed";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertCircle, BookOpen, CalendarDays, Plus, ArrowRightLeft, Users } from "lucide-react";
+import { AlertCircle, BookOpen, CalendarDays, Plus, ArrowRightLeft, FileSpreadsheet, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -39,6 +41,7 @@ const parsePositiveInt = (value: string | null): number | undefined => {
 // ─────────────────────────────────────────────────────
 
 export function EnrollmentsPage() {
+  const { can } = useAccess();
   const [searchParams, setSearchParams] = useSearchParams();
   const [editingEnrollment, setEditingEnrollment] = useState<Enrollment | null>(
     null,
@@ -337,6 +340,11 @@ export function EnrollmentsPage() {
         </div>
 
         <div className="flex flex-wrap gap-2">
+          {allowed(can).some(c => c.type === "enrollments") && (
+            <Button variant="outline" asChild>
+              <Link to="/admin/imports?type=enrollments"><FileSpreadsheet /> Importar desde Excel</Link>
+            </Button>
+          )}
           <Allowed path="/admin/enrollments/bulk">
             <Button variant="outline" asChild>
               <Link to="/admin/enrollments/bulk">

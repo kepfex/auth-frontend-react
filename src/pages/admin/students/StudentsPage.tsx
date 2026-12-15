@@ -1,3 +1,4 @@
+import { allowed } from "../imports/school";
 import { useAccess } from "@/features/users/accounts";
 import { Allowed } from "@/router/guards/Allowed";
 import {
@@ -7,6 +8,7 @@ import {
 import {
   AlertCircle,
   RefreshCw,
+  FileSpreadsheet,
   UserPlus,
 } from "lucide-react";
 
@@ -139,12 +141,18 @@ export const StudentsPage = () => {
           </p>
         </div>
 
-        <Allowed path="/admin/students/new"><Button
-          onClick={handleCreate}
-        >
-          <UserPlus className="size-4" />
-          Nuevo estudiante
-        </Button></Allowed>
+        <div className="flex flex-wrap gap-2">
+          {allowed(can).some(c => c.type === "students") && (
+            <Button variant="outline" onClick={() => navigate("/admin/imports?type=students")}>
+              <FileSpreadsheet /> Importar desde Excel
+            </Button>
+          )}
+          <Allowed path="/admin/students/new">
+            <Button onClick={handleCreate}>
+              <UserPlus className="size-4" /> Nuevo estudiante
+            </Button>
+          </Allowed>
+        </div>
       </div>
 
       <Card>
