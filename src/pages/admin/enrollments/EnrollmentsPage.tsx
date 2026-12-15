@@ -1,7 +1,7 @@
 import { Allowed } from "@/router/guards/Allowed";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertCircle, BookOpen, CalendarDays, Plus } from "lucide-react";
+import { AlertCircle, BookOpen, CalendarDays, Plus, ArrowRightLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -336,14 +336,24 @@ export function EnrollmentsPage() {
           </p>
         </div>
 
-        {hasContext && (
-          <Allowed path="/admin/enrollments/new"><Button asChild>
-            <Link to="/admin/enrollments/new">
-              <Plus className="size-4" />
-              Nueva matrícula
-            </Link>
-          </Button></Allowed>
-        )}
+        <div className="flex flex-wrap gap-2">
+          <Allowed path="/admin/enrollments/continuity">
+            <Button variant="outline" asChild>
+              <Link to="/admin/enrollments/continuity">
+                <ArrowRightLeft /> Matrícula por continuidad
+              </Link>
+            </Button>
+          </Allowed>
+          {hasContext && (
+            <Allowed path="/admin/enrollments/new">
+              <Button asChild>
+                <Link to="/admin/enrollments/new">
+                  <Plus className="size-4" /> Nueva matrícula
+                </Link>
+              </Button>
+            </Allowed>
+          )}
+        </div>
       </div>
       {/* Sin contexto */}
       {!hasContext ? (
@@ -484,7 +494,6 @@ export function EnrollmentsPage() {
           }
         }}
       /></Allowed>
-      ;
     </div>
   );
 }

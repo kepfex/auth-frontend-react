@@ -36,6 +36,11 @@ const routes: Record<string, string[]> = {
   ],
   "/admin/students/:id": ["estudiantes.ver"],
   "/admin/enrollments": enrollment,
+  "/admin/enrollments/continuity": [
+    "matriculas.ver",
+    "matriculas.gestionar",
+    "matriculas.continuidad",
+  ],
   "/admin/enrollments/new": [
     ...enrollment,
     "matriculas.gestionar",
