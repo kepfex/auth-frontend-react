@@ -21,7 +21,7 @@ function KpiCard({
   );
 }
 
-export function AttendanceKpiCards({ metrics }: { metrics: AttendanceMetrics | null }) {
+export function AttendanceKpiCards({ metrics, date }: { metrics: AttendanceMetrics | null; date: string }) {
   const present = metrics ? metrics.complete + metrics.partial : 0;
   const late = metrics ? metrics.incidents.T + metrics.incidents.TJ : 0;
   const hasClosure = !!metrics?.closed;
@@ -29,8 +29,8 @@ export function AttendanceKpiCards({ metrics }: { metrics: AttendanceMetrics | n
     <section aria-labelledby="today-attendance-title" className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 id="today-attendance-title" className="text-lg font-semibold">Asistencia de hoy</h2>
-          <p className="text-sm text-muted-foreground">Indicadores del último cierre diario disponible para la fecha.</p>
+          <h2 id="today-attendance-title" className="text-lg font-semibold">Asistencia del día</h2>
+          <p className="text-sm text-muted-foreground">Indicadores de asistencia para el {new Date(date + "T12:00:00").toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" })}.</p>
         </div>
         {metrics && (
           <p className="text-xs text-muted-foreground">
