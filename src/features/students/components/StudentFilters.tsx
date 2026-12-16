@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/select";
 
 import type {
-  StudentStatus,
+  StudentStatus, PhotoFilter,
 } from "../types/student.types";
 
 type StatusFilter =
@@ -20,6 +20,8 @@ type StatusFilter =
   | "all";
 
 interface StudentFiltersProps {
+  photo: PhotoFilter;
+  onPhotoChange: (value: PhotoFilter) => void;
   search: string;
   status: StatusFilter;
 
@@ -35,6 +37,7 @@ interface StudentFiltersProps {
 }
 
 export const StudentFilters = ({
+  photo, onPhotoChange,
   search,
   status,
   onSearchChange,
@@ -43,11 +46,11 @@ export const StudentFilters = ({
 }: StudentFiltersProps) => {
   const hasFilters =
     search.trim() !== "" ||
-    status !== "all";
+    status !== "all" || photo !== "all";
 
   return (
-    <div className="flex flex-col gap-3 md:flex-row md:items-center">
-      <div className="relative flex-1">
+    <div className="flex flex-wrap items-center gap-3">
+      <div className="relative min-w-0 basis-full xl:flex-1">
         <Search
           className="
             absolute left-3 top-1/2
@@ -58,6 +61,7 @@ export const StudentFilters = ({
         />
 
         <Input
+          aria-label="Buscar estudiantes"
           value={search}
           onChange={(event) =>
             onSearchChange(
@@ -77,13 +81,13 @@ export const StudentFilters = ({
           )
         }
       >
-        <SelectTrigger className="w-full md:w-45">
+        <SelectTrigger aria-label="Estado" className="w-full sm:w-44">
           <SelectValue placeholder="Estado" />
         </SelectTrigger>
 
         <SelectContent>
           <SelectItem value="all">
-            Todos
+            Todos los estados
           </SelectItem>
 
           <SelectItem value="activo">
@@ -97,6 +101,17 @@ export const StudentFilters = ({
           <SelectItem value="egresado">
             Egresados
           </SelectItem>
+        </SelectContent>
+      </Select>
+
+      <Select value={photo} onValueChange={value => onPhotoChange(value as PhotoFilter)}>
+        <SelectTrigger aria-label="Fotografía" className="w-full sm:w-48">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">Foto · Todos</SelectItem>
+          <SelectItem value="with">Con fotografía</SelectItem>
+          <SelectItem value="without">Sin fotografía</SelectItem>
         </SelectContent>
       </Select>
 

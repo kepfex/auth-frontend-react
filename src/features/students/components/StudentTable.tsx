@@ -1,3 +1,4 @@
+import { StudentThumbnail } from "./photo/StudentThumbnail";
 import { Allowed } from "@/router/guards/Allowed";
 import { Link } from "react-router-dom";
 import { CalendarDays, Eye, MoreHorizontal, Pencil } from "lucide-react";
@@ -77,14 +78,14 @@ export const StudentTable = ({
               </TableCell>
 
               <TableCell>
-                <div className="flex flex-col">
-                  <span className="font-medium">{getFullName(student)}</span>
-
-                  {student.person.email && (
-                    <span className="text-sm text-muted-foreground">
-                      {student.person.email}
-                    </span>
-                  )}
+                <div className="flex items-center gap-3">
+                  <StudentThumbnail student={student} />
+                  <div className="flex flex-col">
+                    <span className="font-medium">{getFullName(student)}</span>
+                    {student.person.email && (
+                      <span className="text-sm text-muted-foreground">{student.person.email}</span>
+                    )}
+                  </div>
                 </div>
               </TableCell>
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { photoPath, photoProblem, withPhoto } from "../src/features/students/utils/student-photo.ts";
+import { photoFilterParam, photoPath, photoProblem, withPhoto } from "../src/features/students/utils/student-photo.ts";
 
 test("La ficha y la miniatura usan las rutas de 7N-C", () => {
   assert.equal(photoPath(42), "/students/42/photo");
@@ -25,4 +25,9 @@ test("Los avisos distinguen permisos, validación, GD y almacenamiento", () => {
   assert.match(photoProblem(503, "Activa PHP GD"), /PHP GD/);
   assert.match(photoProblem(503), /almacenamiento/);
   assert.doesNotMatch(photoProblem(500, "SQLSTATE"), /SQLSTATE/);
+});
+test("El filtro distingue sin fotografía de todos en la consulta", () => {
+  assert.equal(photoFilterParam("all"), undefined);
+  assert.equal(photoFilterParam("with"), 1);
+  assert.equal(photoFilterParam("without"), 0);
 });

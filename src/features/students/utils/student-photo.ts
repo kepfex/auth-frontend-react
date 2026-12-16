@@ -1,4 +1,4 @@
-import type { Student } from "../types/student.types";
+import type { Student, PhotoFilter } from "../types/student.types";
 import type { PhotoInfo, PhotoSize } from "../types/student-photo.types";
 
 export function photoPath(id: number, size: PhotoSize = "portrait") {
@@ -18,4 +18,9 @@ export function photoProblem(status?: number, message?: string, fieldError?: str
     ? "El servidor necesita PHP GD para guardar fotografías. Comunícalo a Administración."
     : "No se pudo guardar la fotografía. Revisa el almacenamiento del servidor.";
   return "No se pudo confirmar el cambio de fotografía. Comprueba la conexión y vuelve a intentarlo.";
+}
+
+export function photoFilterParam(filter: PhotoFilter) {
+  if (filter === "all") return undefined;
+  return filter === "with" ? 1 : 0;
 }

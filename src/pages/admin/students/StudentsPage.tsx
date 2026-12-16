@@ -31,7 +31,8 @@ import {
 import {
   useDebounce,
 } from "@/hooks/useDebounce";
-import type { Student, StudentStatus } from "@/features/students/types/student.types";
+import { photoFilterParam } from "@/features/students/utils/student-photo";
+import type { PhotoFilter, Student, StudentStatus } from "@/features/students/types/student.types";
 import { useStudents } from "@/features/students/hooks/useStudents";
 import { StudentFilters } from "@/features/students/components/StudentFilters";
 import { StudentTableSkeleton } from "@/features/students/components/StudentTableSkeleton";
@@ -56,6 +57,8 @@ export const StudentsPage = () => {
   const [status, setStatus] =
     useState<StatusFilter>("all");
 
+  const [photo, setPhoto] = useState<PhotoFilter>("all");
+
   const [page, setPage] =
     useState(1);
 
@@ -70,6 +73,7 @@ export const StudentsPage = () => {
     refetch,
   } = useStudents({
     page,
+    has_photo: photoFilterParam(photo),
     per_page: DEFAULT_PER_PAGE,
 
     search:
@@ -99,6 +103,7 @@ export const StudentsPage = () => {
   const handleClearFilters = () => {
     setSearch("");
     setStatus("all");
+    setPhoto("all");
     setPage(1);
   };
 
@@ -124,7 +129,7 @@ export const StudentsPage = () => {
 
   const hasFilters =
     search.trim() !== "" ||
-    status !== "all";
+    status !== "all" || photo !== "all";
 
   return (
     <div className="space-y-6">
@@ -166,6 +171,8 @@ export const StudentsPage = () => {
           <StudentFilters
             search={search}
             status={status}
+            photo={photo}
+            onPhotoChange={value => { setPhoto(value); setPage(1); }}
             onSearchChange={
               handleSearchChange
             }

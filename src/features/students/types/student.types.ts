@@ -23,7 +23,10 @@ export interface Student extends Partial<PhotoInfo> {
   created_at: string;
 }
 
+export type PhotoFilter = "all" | "with" | "without";
+
 export interface StudentFilters {
+  has_photo?: 0 | 1;
   page?: number;
   per_page?: number;
   search?: string;
