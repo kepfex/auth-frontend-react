@@ -7,7 +7,7 @@ export type Counts = {
 export type Overview = {
   date: string;
   counts: Counts;
-  rooms: { id: number; name: string; counts: Counts }[];
+  rooms: { id: number; name: string; counts: Counts; grade_id: number; grade: string; level: string; section: string; shift: string }[];
 };
 export type Target =
   | { date: string; scope: "classroom"; grade_section_id: number }

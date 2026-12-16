@@ -1,3 +1,4 @@
+import { GradeSectionPicker } from "@/features/classrooms/components/GradeSectionPicker";
 import { opts } from "./model";
 import { useState } from "react";
 import { useQuery, useQueryClient, useIsFetching } from "@tanstack/react-query";
@@ -204,25 +205,22 @@ export function ClosurePage() {
             }}
           />
         </label>
-        <label className="grid gap-1.5 min-w-0 text-sm font-medium">
-          Alcance
-          <select
-            className={field + " w-full"}
-            disabled={!rooms || !overview}
-            value={room}
-            onChange={(e) => setRoom(e.target.value)}
-          >
-            <option value="all">Toda la institución</option>
-            {room !== "all" && !selected && (
-              <option value={room}>Aula no disponible</option>
-            )}
-            {overview?.rooms.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="grid gap-3">
+          <label className="grid gap-1.5 text-sm font-medium">
+            Alcance
+            <select className={field + " w-full"} disabled={!rooms || !overview}
+              value={room === "all" ? "all" : "classroom"}
+              onChange={(e) => setRoom(e.target.value)}>
+              <option value="all">Toda la institución</option>
+              <option value="classroom">Un aula específica</option>
+            </select>
+          </label>
+          {room !== "all" && (
+            <GradeSectionPicker key={date} rooms={overview?.rooms.filter(r => !!r.grade_id) ?? []}
+              value={selected?.id ?? null} disabled={!rooms || !overview}
+              onChange={(id) => setRoom(id ? String(id) : "classroom")} />
+          )}
+        </div>
         <Button
           variant="outline"
           className="h-10"
@@ -246,7 +244,7 @@ export function ClosurePage() {
       ) : (
         <p role="alert">Selecciona un aula disponible.</p>
       )}
-      {valid && (
+      {valid && (room === "all" || selected) && (
         <HistoryList
           key={date + "-" + room}
           date={date}
