@@ -120,9 +120,9 @@ export function choices(rooms: Room[], year: number | null, f: Filters) {
     ),
     shift: new Map(inGrade.map((r) => [r.shift, r.shift])),
     grade_section_id: new Map(
-      inShift.map((r) => [
+      (f.grade_id ? inShift : []).map((r) => [
         String(r.id),
-        roomName(r) + " · " + r.level + " · " + r.shift,
+        r.section + " · " + r.shift,
       ]),
     ),
   };

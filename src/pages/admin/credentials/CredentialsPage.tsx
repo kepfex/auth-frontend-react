@@ -323,7 +323,7 @@ function CredentialWorkspace({
                 <SelectContent>
                   {availableClassrooms.map((classroom) => (
                     <SelectItem key={classroom.id} value={String(classroom.id)}>
-                      {classroom.section.name}
+                      {classroom.section.name} · {classroom.shift}
                     </SelectItem>
                   ))}
                 </SelectContent>

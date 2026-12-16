@@ -1,3 +1,4 @@
+import { GradeSectionPicker } from "@/features/classrooms/components/GradeSectionPicker";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -417,26 +418,15 @@ export function ContinuityPage() {
                     ))}
                   </select>
                 </label>
-                <label>
-                  Aula de origen
-                  <select
-                    className={control}
-                    value={source}
-                    disabled={!origin}
-                    onChange={(e) => setSource(+e.target.value)}
-                  >
-                    <option value="0">
-                      {rooms.isFetching
-                        ? "Cargando…"
-                        : "Selecciona nivel, grado, sección y turno"}
-                    </option>
-                    {rooms.data?.map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {roomName(r)} · {r.enrollments_count} estudiantes
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <GradeSectionPicker
+                  key={origin}
+                  rooms={(rooms.data ?? []).map(r => ({
+                    ...r, detail: r.enrollments_count + " estudiantes",
+                  }))}
+                  disabled={!origin || rooms.isFetching}
+                  value={source || null}
+                  onChange={(id) => setSource(id ?? 0)}
+                />
               </div>
               {origin > 0 && rooms.data?.length === 0 && (
                 <p className="text-sm">

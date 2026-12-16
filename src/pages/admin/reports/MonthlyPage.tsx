@@ -92,7 +92,7 @@ const fields = {
   educational_level_id: "Nivel",
   grade_id: "Grado",
   shift: "Turno",
-  grade_section_id: "Aula",
+  grade_section_id: "Sección",
 };
 function Report({ user }: { user: number }) {
   const today = schoolDate(new Date()).iso.slice(0, 7);
@@ -200,7 +200,7 @@ function Report({ user }: { user: number }) {
               {(key !== "academic_year_id" || !year) && (
                 <option value="">
                   {key === "grade_section_id"
-                    ? "Elegir aula"
+                    ? f.grade_id ? "Elegir sección" : "Primero elige grado"
                     : key === "academic_year_id"
                       ? "Sin año"
                       : "Todos"}

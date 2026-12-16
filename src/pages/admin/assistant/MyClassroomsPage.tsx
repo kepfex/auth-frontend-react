@@ -1,3 +1,4 @@
+import { GradeSectionPicker } from "@/features/classrooms/components/GradeSectionPicker";
 import { DailyPanel } from "./DailyPanel";
 import { useEffect, useState } from "react";
 import { useQuery, useIsFetching, useQueryClient } from "@tanstack/react-query";
@@ -6,7 +7,6 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   CalendarDays,
-  ChevronRight,
   Clock3,
   RefreshCw,
   School,
@@ -150,44 +150,20 @@ export function MyClassroomsPage() {
                 {list.length}
               </span>
             </h2>
-            <select
-              aria-label="Seleccionar aula"
-              className="w-full rounded-lg border border-slate-200 bg-card p-2 text-sm @3xl:hidden"
-              value={room.id}
-              onChange={(e) => choose(Number(e.target.value))}
-            >
-              {list.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {roomName(r)} · {description(r)}
-                </option>
-              ))}
-            </select>
-            <div className="hidden space-y-1 @3xl:block">
-              {list.map((r) => (
-                <button
-                  key={r.id}
-                  type="button"
-                  aria-pressed={r.id === room.id}
-                  onClick={() => choose(r.id)}
-                  className="flex w-full items-center justify-between gap-1 rounded-xl border border-transparent p-3 text-left hover:bg-slate-50 aria-pressed:border-indigo-200 aria-pressed:bg-indigo-50 aria-pressed:text-indigo-700 dark:hover:bg-slate-800 dark:aria-pressed:bg-indigo-950 dark:aria-pressed:text-indigo-200"
-                >
-                  <span>
-                    <span className="block text-sm font-semibold">
-                      {roomName(r)}
-                    </span>
-                    <span className="text-xs opacity-80">{description(r)}</span>
-                  </span>
-                  <ChevronRight className="size-4 shrink-0" />
-                </button>
-              ))}
-            </div>
+            <GradeSectionPicker
+              key={day.iso + "-" + id}
+              rooms={list.map(r => ({ id: r.id, grade_id: r.grade.id,
+                grade: r.grade.name, level: level(r), section: r.section.name, shift: r.shift }))}
+              value={chosen === 0 ? null : room.id}
+              onChange={(id) => choose(id ?? 0)}
+            />
           </aside>
-          <RoomDetail
+          {chosen === 0 ? <p className={muted}>Elige una sección para ver la asistencia.</p> : <RoomDetail
             key={day.iso + "-" + room.id}
             room={room}
             weekday={day.weekday}
             queryKey={[...key, room.id]}
-          />
+          />}
         </div>
       )}
     </section>

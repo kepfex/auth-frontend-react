@@ -38,7 +38,7 @@ const fields = {
   educational_level_id: "Nivel",
   grade_id: "Grado",
   shift: "Turno",
-  grade_section_id: "Aula",
+  grade_section_id: "Sección",
 };
 function Indicators({ m }: { m: Metrics }) {
   const cards = [
@@ -242,7 +242,7 @@ function ReportView({ user }: { user: number }) {
                   {key === "academic_year_id"
                     ? "Sin año"
                     : key === "grade_section_id"
-                      ? "Todas"
+                      ? filters.grade_id ? "Todas" : "Primero elige grado"
                       : "Todos"}
                 </option>
               )}

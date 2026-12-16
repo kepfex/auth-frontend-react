@@ -1,3 +1,4 @@
+import { GradeSectionPicker } from "@/features/classrooms/components/GradeSectionPicker";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -227,29 +228,14 @@ export function BulkEnrollmentPage() {
                 ))}
               </select>
             </label>
-            <label className="min-w-0">
-              Aula de destino
-              <select
-                className={field}
-                value={room?.id ?? 0}
-                disabled={!options.data?.classrooms.length}
-                onChange={(e) => {
-                  setRoom(+e.target.value);
-                  setError("");
-                }}
-              >
-                <option value="0">
-                  {options.data?.classrooms.length
-                    ? "Selecciona nivel, grado, sección y turno"
-                    : "Sin aulas activas"}
-                </option>
-                {options.data?.classrooms.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {roomName(r)} · {r.occupied}/{r.capacity}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <GradeSectionPicker
+              key={current}
+              rooms={(options.data?.classrooms ?? []).map(r => ({
+                ...r, detail: r.occupied + "/" + r.capacity,
+              }))}
+              value={room?.id ?? null}
+              onChange={(id) => { setRoom(id ?? 0); setError(""); }}
+            />
             <label>
               Fecha de matrícula
               <input

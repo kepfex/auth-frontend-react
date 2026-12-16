@@ -13,7 +13,7 @@ const fields = {
   educational_level_id: "Nivel",
   grade_id: "Grado",
   shift: "Turno",
-  grade_section_id: "Aula",
+  grade_section_id: "Sección",
 };
 export const style = "grid min-w-0 gap-1.5 text-sm font-medium";
 
@@ -76,7 +76,7 @@ export function PeriodReport<
     ...draft,
   });
   const selection =
-    options.grade_section_id.get(draft.grade_section_id) ??
+    draft.grade_section_id ? [options.grade_id.get(draft.grade_id), options.grade_section_id.get(draft.grade_section_id)].filter(Boolean).join(" · ") :
     [
       options.grade_id.get(draft.grade_id),
       options.educational_level_id.get(draft.educational_level_id),
@@ -176,6 +176,7 @@ export function PeriodReport<
                   <select
                     aria-label={fields[k]}
                     className={field}
+                    disabled={k === "grade_section_id" && !options[k].size}
                     value={
                       draft[k] ||
                       (k === "academic_year_id"
@@ -205,7 +206,7 @@ export function PeriodReport<
                     }}
                   >
                     {k !== "academic_year_id" && (
-                      <option value="">Todos</option>
+                      <option value="">{k === "grade_section_id" ? draft.grade_id ? "Todas" : "Primero elige grado" : "Todos"}</option>
                     )}
                     {Array.from(options[k], ([value, label]) => (
                       <option key={value} value={value}>
