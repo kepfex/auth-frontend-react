@@ -1,3 +1,4 @@
+import { GradeSectionPicker } from "@/features/classrooms/components/GradeSectionPicker";
 import type { AcademicYear } from "@/features/academic-years/types/academic-year.types";
 import type { EducationalLevel } from "@/features/academic-structure/types/academic-structure.types";
 import { AttendanceEditorDialog } from "./AttendanceEditorDialog";
@@ -414,30 +415,14 @@ function FormContent({ academicYear, educationalLevel, exception, onClose }: {
               control={form.control}
               name="grade_section_id"
               render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel>Aula</FieldLabel>
-
-                  <Select
-                    value={field.value ? String(field.value) : ""}
+                <Field className="@xl:col-span-2" data-invalid={fieldState.invalid}>
+                  <GradeSectionPicker
+                    rooms={classroomOptions}
+                    value={field.value ?? null}
                     disabled={Boolean(exception)}
-                    onValueChange={(value) => field.onChange(Number(value))}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Selecciona un aula" />
-                    </SelectTrigger>
-
-                    <SelectContent>
-                      {classroomOptions.map((classroom) => (
-                        <SelectItem
-                          key={classroom.id}
-                          value={String(classroom.id)}
-                        >
-                          {classroom.grade.name} · {classroom.section.name} ·{" "}
-                          {classroom.shift}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    invalid={fieldState.invalid}
+                    onChange={field.onChange}
+                  />
 
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />

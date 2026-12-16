@@ -1,3 +1,4 @@
+import { GradeSectionPicker } from "@/features/classrooms/components/GradeSectionPicker";
 import { Allowed } from "@/router/guards/Allowed";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -83,11 +84,12 @@ export function AssistantAssignmentsPage() {
   }, [classroomFilter, periodFilter]);
 
   // El año y el nivel se filtran en Laravel ANTES de paginar (fase 7K-I1).
+  const picking = classroomFilter === "pending";
   const filters = {
     academic_year_id: academicYear?.id,
     educational_level_id: level?.id,
     grade_section_id:
-      classroomFilter === "all" ? undefined : Number(classroomFilter),
+      picking || classroomFilter === "all" ? undefined : Number(classroomFilter),
     effective_on: periodFilter === "effective" ? today : undefined,
     page,
     per_page: 15,
@@ -95,7 +97,7 @@ export function AssistantAssignmentsPage() {
 
   const assignments = useAssistantAssignments(
     filters,
-    Boolean(academicYear?.id),
+    Boolean(academicYear?.id) && !picking,
   );
   const classroomOptions = classrooms.data ?? [];
   const rows = assignments.data?.data ?? [];
@@ -142,30 +144,19 @@ export function AssistantAssignmentsPage() {
             </p>
           ) : (
             <>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-end gap-2">
                 <div className="min-w-[200px] flex-1">
-                  <Select
-                    value={classroomFilter}
-                    onValueChange={setClassroomFilter}
+                  <GradeSectionPicker
+                    key={[academicYear?.id, level?.id].join("-")}
+                    filter
+                    rooms={classroomOptions}
+                    value={picking || classroomFilter === "all" ? null : Number(classroomFilter)}
+                    onChange={(id, pending) => {
+                      setPage(1);
+                      setClassroomFilter(pending ? "pending" : id ? String(id) : "all");
+                    }}
                     disabled={classrooms.isLoading || classrooms.isError}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Aula" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">
-                        Todas las aulas del contexto
-                      </SelectItem>
-                      {classroomOptions.map((classroom) => (
-                        <SelectItem
-                          key={classroom.id}
-                          value={String(classroom.id)}
-                        >
-                          {classroom.grade.name} · {classroom.section.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  />
                 </div>
                 <div className="min-w-[180px]">
                   <Select
@@ -188,7 +179,7 @@ export function AssistantAssignmentsPage() {
                   size="icon"
                   aria-label="Actualizar asignaciones"
                   onClick={() => assignments.refetch()}
-                  disabled={assignments.isFetching}
+                  disabled={picking || assignments.isFetching}
                 >
                   <RefreshCcw
                     className={`size-4 ${assignments.isFetching ? "animate-spin" : ""}`}
@@ -202,7 +193,11 @@ export function AssistantAssignmentsPage() {
                   listado.
                 </p>
               )}
-              {assignments.isError ? (
+              {picking ? (
+                <p className="py-8 text-center text-sm text-muted-foreground">
+                  Elige una sección para consultar las asignaciones del aula.
+                </p>
+              ) : assignments.isError ? (
                 <div className="space-y-2 rounded-md border p-5 text-sm text-destructive">
                   <p>No se pudieron cargar las asignaciones.</p>
                   <Button

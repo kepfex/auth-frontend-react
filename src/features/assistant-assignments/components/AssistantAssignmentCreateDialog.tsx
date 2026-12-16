@@ -1,3 +1,4 @@
+import { GradeSectionPicker } from "@/features/classrooms/components/GradeSectionPicker";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import axios from "axios";
 import { toast } from "sonner";
@@ -138,15 +139,17 @@ export function AssistantAssignmentCreateDialog({ open, onOpenChange }: Props) {
             {employees.data && employees.data.meta.last_page > 1 && <p className="text-xs text-amber-700">La lista muestra solo los primeros 100 auxiliares. Se necesitará búsqueda paginada si hay más.</p>}
           </div>
           <div className="space-y-2">
-            <Label>Grado y sección *</Label>
-            <Select value={classroomId} onValueChange={(value) => { setClassroomId(value); clearFieldError("grade_section_id"); }} disabled={mutation.isPending || classrooms.isLoading || classrooms.isError || availableClassrooms.length === 0}>
-              <SelectTrigger aria-invalid={!!errors.grade_section_id}><SelectValue placeholder={classrooms.isLoading ? "Cargando aulas…" : "Seleccionar aula"} /></SelectTrigger>
-              <SelectContent>
-                {availableClassrooms.map((classroom) => (
-                  <SelectItem key={classroom.id} value={String(classroom.id)}>{classroom.grade.name} · Sección {classroom.section.name} · {classroom.shift}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <GradeSectionPicker
+              key={[academicYear?.id, level?.id, open].join("-")}
+              rooms={availableClassrooms}
+              value={classroomId ? Number(classroomId) : null}
+              onChange={(id) => {
+                setClassroomId(id ? String(id) : "");
+                clearFieldError("grade_section_id");
+              }}
+              invalid={!!errors.grade_section_id}
+              disabled={mutation.isPending || classrooms.isLoading || classrooms.isError}
+            />
             {errors.grade_section_id && <p className="text-xs text-destructive">{errors.grade_section_id}</p>}
             {classrooms.isError && <p className="text-xs text-destructive">No se pudieron cargar las aulas. <Button type="button" size="sm" variant="link" onClick={() => classrooms.refetch()}>Reintentar</Button></p>}
             {!classrooms.isLoading && !classrooms.isError && availableClassrooms.length === 0 && <p className="text-xs text-muted-foreground">No hay aulas activas en el contexto seleccionado.</p>}
