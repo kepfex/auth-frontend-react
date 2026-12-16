@@ -1,9 +1,12 @@
 import { AcademicContext } from "@/components/shared/AcademicContext";
 import { getLogo } from "@/features/institution/api/logo.api";
 import { useInstitution } from "@/features/institution/hooks/useInstitution";
-import { createIdentity, type CredentialIdentity } from "@/features/credential-print/lib/credentialIdentity";
+import {
+  createIdentity,
+  type CredentialIdentity,
+} from "@/features/credential-print/lib/credentialIdentity";
 import { useState } from "react";
-import { RefreshCw, QrCode, Loader2, Users,  } from "lucide-react";
+import { RefreshCw, QrCode, Loader2, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -184,20 +187,24 @@ function CredentialWorkspace({
 
     try {
       // Forzar una consulta actualizada desde Laravel.
-      const [result, settings] = await Promise.all([refetch(), refreshInstitution()]);
+      const [result, settings] = await Promise.all([
+        refetch(),
+        refreshInstitution(),
+      ]);
       if (settings.isError) {
-        toast.error("No se pudieron consultar los datos de la institución. Vuelve a intentarlo.");
+        toast.error(
+          "No se pudieron consultar los datos de la institución. Vuelve a intentarlo.",
+        );
         return;
       }
       const version = settings.data?.logo_version;
-      const logo = version ? await getLogo(version).catch(() => null) : undefined;
+      const logo = version
+        ? await getLogo(version).catch(() => null)
+        : undefined;
       if (logo === null) {
-        toast.error("No se pudo cargar la insignia. Vuelve a preparar la vista previa o revisa Datos generales.");
-        return;
-      }
-      const header = createIdentity(settings.data, logo);
-      if (!header) {
-        toast.warning("Completa el nombre y la abreviatura en Datos generales antes de imprimir.");
+        toast.error(
+          "No se pudo cargar la insignia. Vuelve a preparar la vista previa o revisa Datos generales.",
+        );
         return;
       }
 
@@ -235,7 +242,18 @@ function CredentialWorkspace({
         return;
       }
 
+      // Cargar jsPDF únicamente después de validar la selección.
+      const header = await createIdentity(settings.data, logo);
+
+      if (!header) {
+        toast.warning(
+          "Completa el nombre y la abreviatura en Datos generales antes de imprimir.",
+        );
+        return;
+      }
+
       setIdentity(header);
+
       setPreviewOpen(true);
 
       toast.success("Vista previa preparada", {
@@ -325,7 +343,7 @@ function CredentialWorkspace({
         <Card className="print:hidden">
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="flex gap-2 items-center">
-              <Users className="w-5"/>
+              <Users className="w-5" />
               <span>Estudiantes matriculados</span>
               {students.length > 0 && (
                 <Badge variant="info" className="font-mono">

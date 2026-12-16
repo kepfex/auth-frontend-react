@@ -2,7 +2,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/features/auth/store/auth.store";
 import { portraitQuery } from "../api/portrait";
 import { institutionApi } from "@/features/institution/api/institution.api";
-import { matchesIdentity, type CredentialIdentity } from "../lib/credentialIdentity";
+import {
+  matchesIdentity,
+  type CredentialIdentity,
+} from "../lib/credentialIdentity";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Loader2, FileDown } from "lucide-react";
 import { toast } from "sonner";
@@ -26,7 +29,6 @@ import {
   isCredentialEligible,
   paginateCards,
 } from "../lib/credentialPrint";
-import { generateCredentialsPdf } from "../lib/generateCredentialsPdf";
 
 type Props = {
   identity: CredentialIdentity;
@@ -39,19 +41,19 @@ type Props = {
 };
 
 export function CredentialPreviewDialog(props: Props) {
-  const {
-    identity,
-    open,
-    onOpenChange,
-    academicYearName,
-    onInvalidated,
-  } = props;
+  const { identity, open, onOpenChange, academicYearName, onInvalidated } =
+    props;
   // Conservar la selección revisada aunque la consulta se actualice al volver a la pestaña.
-  const [{ data, students }] = useState(() => ({ data: props.data, students: props.students }));
+  const [{ data, students }] = useState(() => ({
+    data: props.data,
+    students: props.students,
+  }));
   const client = useQueryClient();
-  const viewer = useAuthStore(state => state.user?.id);
-  const missing = students.filter(student => student.has_photo === false).length;
-  const restricted = students.some(student => student.has_photo == null);
+  const viewer = useAuthStore((state) => state.user?.id);
+  const missing = students.filter(
+    (student) => student.has_photo === false,
+  ).length;
+  const restricted = students.some((student) => student.has_photo == null);
   const [progress, setProgress] = useState(0);
   const [mode, setMode] = useState<"individual" | "a4">("individual");
   const [index, setIndex] = useState(0);
@@ -70,12 +72,17 @@ export function CredentialPreviewDialog(props: Props) {
     try {
       // 1. Consultar información actualizada desde Laravel.
       const [latest, institution] = await Promise.all([
-        credentialPrintApi.getStudents(data.academic_year_id, data.grade_section_id),
+        credentialPrintApi.getStudents(
+          data.academic_year_id,
+          data.grade_section_id,
+        ),
         institutionApi.get(),
       ]);
       if (!matchesIdentity(identity, institution)) {
         onOpenChange(false);
-        toast.warning("Los datos institucionales cambiaron. Vuelve a preparar la vista previa.");
+        toast.warning(
+          "Los datos institucionales cambiaron. Vuelve a preparar la vista previa.",
+        );
         return;
       }
 
@@ -135,11 +142,15 @@ export function CredentialPreviewDialog(props: Props) {
         (student) => latestById.get(student.student_id)!,
       );
 
-      // 6. Generar y descargar el archivo.
+      // 6. Cargar el generador PDF únicamente cuando el usuario lo solicita.
+      const { generateCredentialsPdf } =
+        await import("../lib/generateCredentialsPdf");
+
       await generateCredentialsPdf({
         identity,
         data: latest,
-        loadPortrait: student => client.fetchQuery(portraitQuery(student, viewer)),
+        loadPortrait: (student) =>
+          client.fetchQuery(portraitQuery(student, viewer)),
         onProgress: setProgress,
         students: validatedStudents,
         academicYearName,
@@ -149,8 +160,6 @@ export function CredentialPreviewDialog(props: Props) {
 
       onOpenChange(false);
     } catch (error) {
-
-
       toast.error("No se pudo generar el PDF", {
         description:
           error instanceof Error
@@ -209,9 +218,15 @@ export function CredentialPreviewDialog(props: Props) {
             Hoja A4
           </Button>
           <span className="text-xs text-muted-foreground sm:ml-auto">
-            {restricted ? "Fotos no disponibles para esta cuenta. Se usarán siluetas."
-              : missing ? "Sin foto: " + missing + " de " + students.length + ". Se imprimirá una silueta."
-              : "Todos tienen fotografía"}
+            {restricted
+              ? "Fotos no disponibles para esta cuenta. Se usarán siluetas."
+              : missing
+                ? "Sin foto: " +
+                  missing +
+                  " de " +
+                  students.length +
+                  ". Se imprimirá una silueta."
+                : "Todos tienen fotografía"}
           </span>
         </div>
         <div className="min-h-0 flex-1 overflow-auto bg-muted/50 px-4 py-6">
@@ -238,7 +253,10 @@ export function CredentialPreviewDialog(props: Props) {
           <Button
             size="sm"
             variant="outline"
-            disabled={checking || (mode === "individual" ? safeIndex === 0 : safePage === 0)}
+            disabled={
+              checking ||
+              (mode === "individual" ? safeIndex === 0 : safePage === 0)
+            }
             onClick={() =>
               mode === "individual"
                 ? setIndex((i) => i - 1)
@@ -255,11 +273,12 @@ export function CredentialPreviewDialog(props: Props) {
           <Button
             size="sm"
             variant="outline"
-            disabled={checking || (
-              mode === "individual"
+            disabled={
+              checking ||
+              (mode === "individual"
                 ? safeIndex >= students.length - 1
-                : safePage >= pages.length - 1
-            )}
+                : safePage >= pages.length - 1)
+            }
             onClick={() =>
               mode === "individual"
                 ? setIndex((i) => i + 1)
