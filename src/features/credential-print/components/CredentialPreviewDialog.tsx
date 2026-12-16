@@ -1,3 +1,6 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { useAuthStore } from "@/features/auth/store/auth.store";
+import { portraitQuery } from "../api/portrait";
 import { institutionApi } from "@/features/institution/api/institution.api";
 import { matchesIdentity, type CredentialIdentity } from "../lib/credentialIdentity";
 import { useState } from "react";
@@ -40,11 +43,16 @@ export function CredentialPreviewDialog(props: Props) {
     identity,
     open,
     onOpenChange,
-    data,
-    students,
     academicYearName,
     onInvalidated,
   } = props;
+  // Conservar la selección revisada aunque la consulta se actualice al volver a la pestaña.
+  const [{ data, students }] = useState(() => ({ data: props.data, students: props.students }));
+  const client = useQueryClient();
+  const viewer = useAuthStore(state => state.user?.id);
+  const missing = students.filter(student => student.has_photo === false).length;
+  const restricted = students.some(student => student.has_photo == null);
+  const [progress, setProgress] = useState(0);
   const [mode, setMode] = useState<"individual" | "a4">("individual");
   const [index, setIndex] = useState(0);
   const [page, setPage] = useState(0);
@@ -56,6 +64,7 @@ export function CredentialPreviewDialog(props: Props) {
   async function handleGeneratePdf() {
     if (checking || students.length === 0) return;
 
+    setProgress(0);
     setChecking(true);
 
     try {
@@ -130,6 +139,8 @@ export function CredentialPreviewDialog(props: Props) {
       await generateCredentialsPdf({
         identity,
         data: latest,
+        loadPortrait: student => client.fetchQuery(portraitQuery(student, viewer)),
+        onProgress: setProgress,
         students: validatedStudents,
         academicYearName,
       });
@@ -138,7 +149,7 @@ export function CredentialPreviewDialog(props: Props) {
 
       onOpenChange(false);
     } catch (error) {
-      console.error("Error al generar las credenciales PDF:", error);
+
 
       toast.error("No se pudo generar el PDF", {
         description:
@@ -180,10 +191,11 @@ export function CredentialPreviewDialog(props: Props) {
             {data.level} · {academicYearName}
           </DialogDescription>
         </DialogHeader>
-        <div className="flex gap-2 px-6">
+        <div className="flex flex-wrap items-center gap-2 px-6">
           <Button
             size="sm"
             variant={mode === "individual" ? "default" : "outline"}
+            disabled={checking}
             onClick={() => setMode("individual")}
           >
             Individual
@@ -191,10 +203,16 @@ export function CredentialPreviewDialog(props: Props) {
           <Button
             size="sm"
             variant={mode === "a4" ? "default" : "outline"}
+            disabled={checking}
             onClick={() => setMode("a4")}
           >
             Hoja A4
           </Button>
+          <span className="text-xs text-muted-foreground sm:ml-auto">
+            {restricted ? "Fotos no disponibles para esta cuenta. Se usarán siluetas."
+              : missing ? "Sin foto: " + missing + " de " + students.length + ". Se imprimirá una silueta."
+              : "Todos tienen fotografía"}
+          </span>
         </div>
         <div className="min-h-0 flex-1 overflow-auto bg-muted/50 px-4 py-6">
           {mode === "individual" ? (
@@ -220,7 +238,7 @@ export function CredentialPreviewDialog(props: Props) {
           <Button
             size="sm"
             variant="outline"
-            disabled={mode === "individual" ? safeIndex === 0 : safePage === 0}
+            disabled={checking || (mode === "individual" ? safeIndex === 0 : safePage === 0)}
             onClick={() =>
               mode === "individual"
                 ? setIndex((i) => i - 1)
@@ -237,11 +255,11 @@ export function CredentialPreviewDialog(props: Props) {
           <Button
             size="sm"
             variant="outline"
-            disabled={
+            disabled={checking || (
               mode === "individual"
                 ? safeIndex >= students.length - 1
                 : safePage >= pages.length - 1
-            }
+            )}
             onClick={() =>
               mode === "individual"
                 ? setIndex((i) => i + 1)
@@ -272,7 +290,7 @@ export function CredentialPreviewDialog(props: Props) {
             )}
 
             {checking
-              ? "Generando PDF..."
+              ? "Preparando " + progress + " de " + students.length
               : `Descargar PDF (${students.length})`}
           </Button>
         </DialogFooter>

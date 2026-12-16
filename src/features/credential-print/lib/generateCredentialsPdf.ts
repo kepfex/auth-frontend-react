@@ -1,4 +1,4 @@
-import { EMBLEM_MM, PHOTO, fitLogo, type CredentialIdentity } from "./credentialIdentity";
+import { EMBLEM_MM, PHOTO, fitLogo, type CredentialIdentity } from "./credentialIdentity.ts";
 import { jsPDF } from "jspdf";
 import QRCode from "qrcode";
 
@@ -7,7 +7,7 @@ import type {
   CredentialStudent,
 } from "../types/credential-print.types";
 
-import { isCredentialEligible } from "./credentialPrint";
+import { CARDS_PER_PAGE, isCredentialEligible } from "./credentialPrint.ts";
 
 // Medidas físicas en milímetros
 const CARD_WIDTH = 85.6;
@@ -20,10 +20,11 @@ const GAP_X = 5;
 const GAP_Y = 5;
 
 const CARDS_PER_ROW = 2;
-const ROWS_PER_PAGE = 4;
-const CARDS_PER_PAGE = CARDS_PER_ROW * ROWS_PER_PAGE;
+
 
 interface GenerateCredentialsPdfOptions {
+  loadPortrait: (student: CredentialStudent) => Promise<Blob>;
+  onProgress?: (completed: number) => void;
   identity: CredentialIdentity;
   data: ClassroomCredentialData;
   students: CredentialStudent[];
@@ -31,7 +32,6 @@ interface GenerateCredentialsPdfOptions {
 }
 
 function drawStudentPhotoPlaceholder(pdf: jsPDF, x: number, y: number): void {
-  // Espacio reservado para fotografía futura.
   pdf.setFillColor(241, 245, 249);
   pdf.setDrawColor(203, 213, 225);
   pdf.roundedRect(x, y, PHOTO.width, PHOTO.height, 1, 1, "FD");
@@ -53,6 +53,7 @@ function drawCredential(
   identity: CredentialIdentity,
   year: string,
   qrImage: string,
+  portrait: Uint8Array | null,
   x: number,
   y: number,
 ): void {
@@ -87,8 +88,11 @@ function drawCredential(
   pdf.setFontSize(6.5);
   pdf.text(`CREDENCIAL ESCOLAR · ${year}`, x + 13.5, y + (twoLines ? 9.9 : 9));
 
-  // Fotografía predeterminada.
-  drawStudentPhotoPlaceholder(pdf, x + 3, y + 15);
+  if (portrait) {
+    pdf.addImage(portrait, "JPEG", x + 3, y + 15, PHOTO.width, PHOTO.height, "portrait-" + student.student_id);
+  } else {
+    drawStudentPhotoPlaceholder(pdf, x + 3, y + 15);
+  }
 
   // Información del estudiante.
   const textX = x + 25;
@@ -134,7 +138,7 @@ function drawCredential(
   pdf.text(student.student_code, textX, y + 44);
 
   // QR generado a partir del UUID almacenado en Laravel.
-  pdf.addImage(qrImage, "PNG", x + 60, y + 17, 23, 23);
+  pdf.addImage(qrImage, "PNG", x + 60, y + 17, 23, 23, "qr-" + student.student_id);
 
   // Pie de tarjeta.
   pdf.setFillColor(241, 245, 249);
@@ -150,12 +154,14 @@ function drawCredential(
   );
 }
 
-export async function generateCredentialsPdf({
+export async function buildCredentialsPdf({
+  loadPortrait,
+  onProgress,
   identity,
   data,
   students,
   academicYearName,
-}: GenerateCredentialsPdfOptions): Promise<void> {
+}: GenerateCredentialsPdfOptions) {
   if (students.length === 0) {
     throw new Error("No hay estudiantes seleccionados.");
   }
@@ -176,39 +182,45 @@ export async function generateCredentialsPdf({
     compress: true,
   });
 
-  // Generar QR antes de comenzar a dibujar.
-  // Si falla uno, no se descarga un documento incompleto.
-  const qrImages = await Promise.all(
-    students.map((student) =>
-      QRCode.toDataURL(student.qr!.uuid, {
-        errorCorrectionLevel: "M",
-        width: 320,
-        margin: 2,
-        color: {
-          dark: "#000000",
-          light: "#FFFFFF",
-        },
-      }),
-    ),
-  );
+  // Mantener el orden de selección aunque las fotografías lleguen en otro orden.
+  const batchSize = 4;
+  for (let start = 0; start < students.length; start += batchSize) {
+    const batch = students.slice(start, start + batchSize);
+    const cards = await Promise.all(batch.map(async student => {
+      let portrait = null;
+      if (student.has_photo) {
+        try {
+          if (!student.photo_version) throw new Error("Falta la versión.");
+          const blob = await loadPortrait(student);
+          portrait = new Uint8Array(await blob.arrayBuffer());
+        } catch {
+          throw new Error("No se pudo cargar la foto de " + student.student_code +
+            ". Reintenta o vuelve a preparar la vista previa.");
+        }
+      }
+      const qr = await QRCode.toDataURL(student.qr!.uuid, {
+        errorCorrectionLevel: "M", width: 320, margin: 2,
+        color: { dark: "#000000", light: "#FFFFFF" },
+      });
+      return { student, portrait, qr };
+    }));
 
-  students.forEach((student, index) => {
-    if (index > 0 && index % CARDS_PER_PAGE === 0) {
-      pdf.addPage();
-    }
+    cards.forEach(({ student, portrait, qr }, offset) => {
+      const index = start + offset;
+      const position = index % CARDS_PER_PAGE;
+      if (index && !position) pdf.addPage();
+      const x = MARGIN_X + (position % CARDS_PER_ROW) * (CARD_WIDTH + GAP_X);
+      const y = MARGIN_Y + Math.floor(position / CARDS_PER_ROW) * (CARD_HEIGHT + GAP_Y);
+      drawCredential(pdf, student, data, identity, academicYearName, qr, portrait, x, y);
+    });
+    onProgress?.(start + cards.length);
+  }
+  return pdf;
+}
 
-    const position = index % CARDS_PER_PAGE;
-
-    const column = position % CARDS_PER_ROW;
-    const row = Math.floor(position / CARDS_PER_ROW);
-
-    const x = MARGIN_X + column * (CARD_WIDTH + GAP_X);
-
-    const y = MARGIN_Y + row * (CARD_HEIGHT + GAP_Y);
-
-    drawCredential(pdf, student, data, identity, academicYearName, qrImages[index], x, y);
-  });
-
+export async function generateCredentialsPdf(options: GenerateCredentialsPdfOptions) {
+  const pdf = await buildCredentialsPdf(options);
+  const { data, academicYearName } = options;
   const safeYear = academicYearName.replace(/[^a-zA-Z0-9_-]/g, "_");
 
   const filename = `credenciales_${safeYear}_aula_${data.grade_section_id}.pdf`;

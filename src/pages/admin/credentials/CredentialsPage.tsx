@@ -441,6 +441,7 @@ function CredentialWorkspace({
 
                           <p className="text-xs text-muted-foreground">
                             {student.student_code}
+                            {student.has_photo === false && " · Sin foto"}
                           </p>
                         </div>
 
@@ -483,7 +484,7 @@ function CredentialWorkspace({
         </Card>
       )}
 
-      {data && identity && (
+      {previewOpen && data && identity && (
         <CredentialPreviewDialog
           identity={identity}
           open={previewOpen}

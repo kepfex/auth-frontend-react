@@ -1,6 +1,6 @@
 import { EMBLEM_MM, PHOTO, type CredentialIdentity } from "../lib/credentialIdentity";
 import { QRCodeSVG } from "qrcode.react";
-import { UserRound } from "lucide-react";
+import { CredentialPortrait } from "./CredentialPortrait";
 import type { CredentialStudent } from "../types/credential-print.types";
 
 type Props = {
@@ -12,7 +12,7 @@ type Props = {
   section: string;
 };
 
-/** Componente puramente de presentación. Su código QR es siempre el UUID devuelto por Laravel. */
+/** El código QR es siempre el UUID devuelto por Laravel. */
 export function SchoolCredential({
   identity,
   student,
@@ -50,10 +50,9 @@ export function SchoolCredential({
       <div className="flex min-h-0 flex-1 items-center gap-[2mm] px-[3mm] py-[2mm]">
         <div
           style={{ width: PHOTO.width + "mm", height: PHOTO.height + "mm" }}
-          className="flex shrink-0 items-center justify-center rounded-sm border border-slate-200 bg-slate-100"
-          aria-label="Fotografía predeterminada"
+          className="flex shrink-0 items-center justify-center overflow-hidden rounded-sm bg-slate-100"
         >
-          <UserRound className="size-9 text-slate-400" aria-hidden="true" />
+          <CredentialPortrait student={student} />
         </div>
         <div className="min-w-0 flex-1 space-y-[2mm]">
           <div>

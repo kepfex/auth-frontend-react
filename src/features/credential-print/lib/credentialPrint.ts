@@ -4,7 +4,8 @@ export const isCredentialEligible = (student: CredentialStudent): boolean =>
   student.student_status === "activo" && student.qr?.is_active === true;
 
 export function hasCredentialChanged(a: CredentialStudent, b: CredentialStudent): boolean {
-  return a.enrollment_id !== b.enrollment_id || a.student_code !== b.student_code ||
+  return a.student_id !== b.student_id || a.has_photo !== b.has_photo ||
+    a.photo_version !== b.photo_version || a.enrollment_id !== b.enrollment_id || a.student_code !== b.student_code ||
     a.full_name !== b.full_name || a.student_status !== b.student_status ||
     a.qr?.uuid !== b.qr?.uuid || a.qr?.is_active !== b.qr?.is_active;
 }

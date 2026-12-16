@@ -1,6 +1,8 @@
 export interface CredentialStudent {
   enrollment_id: number;
   student_id: number;
+  has_photo: boolean | null;
+  photo_version: string | null;
   student_code: string;
   student_status: "activo" | "inactivo" | "egresado";
   full_name: string;
