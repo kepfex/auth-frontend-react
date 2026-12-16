@@ -1,3 +1,4 @@
+import { StudentPhoto } from "../photo/StudentPhoto";
 import { Allowed } from "@/router/guards/Allowed";
 import { useNavigate } from "react-router-dom";
 import type { Student } from "../../types/student.types";
@@ -41,10 +42,12 @@ export const StudentDetailHeader = ({
         Volver a estudiantes
       </Button>
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-2">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-4">
+          <StudentPhoto student={student} small />
+          <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight">
+            <h1 className="break-words text-xl font-bold tracking-tight sm:text-2xl">
               {fullName}
             </h1>
 
@@ -67,14 +70,15 @@ export const StudentDetailHeader = ({
           </div>
         </div>
 
+        </div>
         {onEdit && (
           <Allowed permission="estudiantes.editar"><Button
-            variant="outline"
+            variant="default"
             onClick={onEdit}
           >
             <Pencil className="size-4" />
 
-            Editar
+            Editar estudiante
           </Button></Allowed>
         )}
       </div>

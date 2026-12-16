@@ -1,3 +1,4 @@
+import type { PhotoInfo } from "./student-photo.types";
 import type {
   CreatePersonRequest,
   Person,
@@ -8,7 +9,7 @@ export type StudentStatus = "activo" | "inactivo" | "egresado";
 
 export type StudentQrStatus = "active" | "inactive" | "missing";
 
-export interface Student {
+export interface Student extends Partial<PhotoInfo> {
   id: number;
   person_id: number;
 

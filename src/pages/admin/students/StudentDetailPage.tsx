@@ -1,4 +1,3 @@
-import { Allowed } from "@/router/guards/Allowed";
 import { useAccess } from "@/features/users/accounts";
 import {
   AlertCircle,
@@ -19,8 +18,9 @@ import { StudentDetailHeader } from "@/features/students/components/detail/Stude
 import { StudentInfoTab } from "@/features/students/components/detail/StudentInfoTab";
 import { GuardianManager } from "@/features/students/components/guardians/GuardianManager";
 import { StudentEmptyTab } from "@/features/students/components/detail/StudentEmptyTab";
-import { StudentEditSheet } from "@/features/students/components/detail/StudentEditSheet.tsx";
-import { useState } from "react";
+import { StudentEditDialog } from "@/features/students/components/detail/StudentEditDialog";
+import { StudentPhotoCard } from "@/features/students/components/detail/StudentPhotoCard";
+
 import { EnrollmentHistory } from "@/features/enrollments/components/EnrollmentHistory";
 import { StudentQrTab } from "@/features/students/components/detail/StudentQrTab";
 
@@ -36,7 +36,15 @@ export const StudentDetailPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const {can} = useAccess();
-  const [editOpen, setEditOpen] = useState(searchParams.get("edit")==="1" && can("estudiantes.editar"));
+  const editOpen = searchParams.get("edit") === "1" && can("estudiantes.editar");
+  const photoOpen = searchParams.get("photo") === "1" && !editOpen;
+  function panel(next?: "edit") {
+    const params = new URLSearchParams(searchParams);
+    params.delete("edit");
+    params.delete("photo");
+    if (next) params.set(next, "1");
+    setSearchParams(params, { replace: true });
+  }
   const tabs: Record<string,boolean> = {
     information:true, guardians:can("apoderados.ver") && can("catalogos.ver"),
     enrollments:can("matriculas.ver"), qr:can("credenciales.ver"),
@@ -62,7 +70,6 @@ export const StudentDetailPage = () => {
   const {
     data: student,
     isLoading,
-    isError,
     refetch,
   } = useStudent(studentId ?? undefined);
 
@@ -82,7 +89,7 @@ export const StudentDetailPage = () => {
     );
   }
 
-  if (isError || !student) {
+  if (!student) {
     return (
       <Card>
         <CardContent className="flex min-h-87.5 flex-col items-center justify-center text-center">
@@ -104,7 +111,7 @@ export const StudentDetailPage = () => {
 
   return (
     <div className="space-y-6">
-      <StudentDetailHeader student={student} onEdit={() => setEditOpen(true)} />
+      <StudentDetailHeader student={student} onEdit={() => panel("edit")} />
 
       <Tabs
         value={currentTab}
@@ -135,6 +142,7 @@ export const StudentDetailPage = () => {
         }}
         className="space-y-6"
       >
+        <div className="max-w-full overflow-x-auto pb-1">
         <TabsList>
           <TabsTrigger value="information">
             <UserRound className="size-4" />
@@ -161,8 +169,11 @@ export const StudentDetailPage = () => {
             Asistencia
           </TabsTrigger>}
         </TabsList>
+        </div>
 
-        <TabsContent value="information">
+        <TabsContent value="information" className="grid gap-5 xl:grid-cols-[15rem_minmax(0,1fr)] data-[state=inactive]:hidden">
+          <StudentPhotoCard key={student.id} student={student} startOpen={photoOpen}
+            onClose={() => { if (photoOpen) panel(); }} />
           <StudentInfoTab student={student} />
         </TabsContent>
 
@@ -186,18 +197,9 @@ export const StudentDetailPage = () => {
           />
         </TabsContent>}
       </Tabs>
-      <Allowed permission="estudiantes.editar"><StudentEditSheet
-        student={student}
-        open={editOpen}
-        onOpenChange={(open)=>{
-          setEditOpen(open);
-          if(!open && searchParams.has("edit")) {
-            const params = new URLSearchParams(searchParams);
-            params.delete("edit");
-            setSearchParams(params,{replace:true});
-          }
-        }}
-      /></Allowed>
+      {editOpen && (
+        <StudentEditDialog key={student.id} student={student} onClose={() => panel()} />
+      )}
     </div>
   );
 };

@@ -1,201 +1,46 @@
-import {
-  CalendarDays,
-  Contact,
-  Home,
-  Mail,
-  Phone,
-  UserRound,
-} from "lucide-react";
+import { Contact, MapPin } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { Student } from "../../types/student.types";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-
-import type {
-  Student,
-} from "../../types/student.types";
-
-interface StudentInfoTabProps {
-  student: Student;
+function Datum({ label, value, wide }: { label: string; value?: string | null; wide?: boolean }) {
+  return (
+    <div className={wide ? "min-w-0 sm:col-span-2" : "min-w-0"}>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="mt-1 break-words font-medium">{value || <span className="font-normal text-muted-foreground">Sin registrar</span>}</dd>
+    </div>
+  );
 }
 
-export const StudentInfoTab = ({
-  student,
-}: StudentInfoTabProps) => {
+export function StudentInfoTab({ student }: { student: Student }) {
   const person = student.person;
-
-  const fullName = [
-    person.first_names,
-    person.paternal_surname,
-    person.maternal_surname,
-  ]
-    .filter(Boolean)
-    .join(" ");
-
+  const birth = person.birth_date?.split("-").reverse().join("/");
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid min-w-0 gap-5">
       <Card>
         <CardHeader>
-          <CardTitle>
-            Información personal
-          </CardTitle>
-
-          <CardDescription>
-            Datos de identificación del estudiante.
-          </CardDescription>
+          <CardTitle className="flex items-center gap-2"><Contact className="size-4" />Datos personales</CardTitle>
         </CardHeader>
-
-        <CardContent className="space-y-5">
-          <InfoItem
-            icon={UserRound}
-            label="Nombre completo"
-            value={fullName}
-          />
-
-          <InfoItem
-            icon={Contact}
-            label="Documento"
-            value={`${person.document_type} ${person.document_number}`}
-          />
-
-          <InfoItem
-            icon={CalendarDays}
-            label="Fecha de nacimiento"
-            value={
-              person.birth_date ??
-              "No registrada"
-            }
-          />
-
-          <InfoItem
-            icon={UserRound}
-            label="Sexo"
-            value={
-              person.sex === "M"
-                ? "Masculino"
-                : person.sex === "F"
-                  ? "Femenino"
-                  : "No registrado"
-            }
-          />
+        <CardContent>
+          <dl className="grid gap-4 text-sm sm:grid-cols-2">
+            <Datum label="Nombres" value={person.first_names} />
+            <Datum label="Apellidos" value={[person.paternal_surname, person.maternal_surname].filter(Boolean).join(" ")} />
+            <Datum label="Fecha de nacimiento" value={birth} />
+            <Datum label="Sexo" value={person.sex === "F" ? "Femenino" : person.sex === "M" ? "Masculino" : null} />
+          </dl>
         </CardContent>
       </Card>
-
       <Card>
         <CardHeader>
-          <CardTitle>
-            Contacto
-          </CardTitle>
-
-          <CardDescription>
-            Información de contacto y residencia.
-          </CardDescription>
+          <CardTitle className="flex items-center gap-2"><MapPin className="size-4" />Contacto y residencia</CardTitle>
         </CardHeader>
-
-        <CardContent className="space-y-5">
-          <InfoItem
-            icon={Phone}
-            label="Teléfono"
-            value={
-              person.phone ??
-              "No registrado"
-            }
-          />
-
-          <InfoItem
-            icon={Mail}
-            label="Correo electrónico"
-            value={
-              person.email ??
-              "No registrado"
-            }
-          />
-
-          <InfoItem
-            icon={Home}
-            label="Dirección"
-            value={
-              person.address ??
-              "No registrada"
-            }
-          />
-        </CardContent>
-      </Card>
-
-      <Card className="lg:col-span-2">
-        <CardHeader>
-          <CardTitle>
-            Información académica
-          </CardTitle>
-
-          <CardDescription>
-            Información propia del registro del estudiante.
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent className="grid gap-5 sm:grid-cols-2">
-          <InfoItem
-            icon={Contact}
-            label="Código de estudiante"
-            value={student.student_code}
-          />
-
-          <InfoItem
-            icon={UserRound}
-            label="Estado"
-            value={getStatusLabel(
-              student.status,
-            )}
-          />
+        <CardContent>
+          <dl className="grid gap-4 text-sm sm:grid-cols-2">
+            <Datum label="Teléfono" value={person.phone} />
+            <Datum label="Correo electrónico" value={person.email} />
+            <Datum label="Dirección" value={person.address} wide />
+          </dl>
         </CardContent>
       </Card>
     </div>
   );
-};
-
-interface InfoItemProps {
-  icon: React.ElementType;
-  label: string;
-  value: string;
 }
-
-const InfoItem = ({
-  icon: Icon,
-  label,
-  value,
-}: InfoItemProps) => (
-  <div className="flex gap-3">
-    <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md bg-muted">
-      <Icon className="size-4 text-muted-foreground" />
-    </div>
-
-    <div className="min-w-0">
-      <p className="text-sm text-muted-foreground">
-        {label}
-      </p>
-
-      <p className="wrap-break-word font-medium">
-        {value}
-      </p>
-    </div>
-  </div>
-);
-
-const getStatusLabel = (
-  status: Student["status"],
-) => {
-  switch (status) {
-    case "activo":
-      return "Activo";
-
-    case "inactivo":
-      return "Inactivo";
-
-    case "egresado":
-      return "Egresado";
-  }
-};
