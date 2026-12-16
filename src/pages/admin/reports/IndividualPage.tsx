@@ -1,3 +1,5 @@
+import { AcademicContext } from "@/components/shared/AcademicContext";
+import { useReportScope } from "./ReportScope";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -35,22 +37,27 @@ function Report({
   user: number;
   permissions?: string[];
 }) {
+  const scope = useReportScope();
   const [params, change] = useSearchParams();
   const [term, setTerm] = useState("");
   const q = useDebounce(term.trim(), 350);
   const years = useQuery({
     ...opts,
+    enabled: !scope,
     queryKey: ["individual-years", user, permissions],
     queryFn: ({ signal }) => fetchData(signal),
   });
-  const year =
+  const year = scope ? Number(scope.ids.academic_year_id) :
     years.data?.years.find(
       (y) => String(y.id) === params.get("academic_year_id"),
     )?.id ?? years.data?.year_id;
-  const student = params.get("student_id") || "";
+  const student = scope && (
+    (params.has("academic_year_id") && params.get("academic_year_id") !== scope.ids.academic_year_id) ||
+    (params.has("educational_level_id") && params.get("educational_level_id") !== scope.ids.educational_level_id)
+  ) ? "" : params.get("student_id") || "";
   function select(id: string, y = String(year)) {
     setTerm("");
-    change({ academic_year_id: y, ...(id ? { student_id: id } : {}) });
+    change({ academic_year_id: y, ...scope?.ids, ...(id ? { student_id: id } : {}) });
   }
   const searching = !student && term.trim().length >= 2;
   const result = useQuery({
@@ -60,6 +67,7 @@ function Report({
       user,
       permissions,
       year,
+      scope?.ids.educational_level_id,
       student,
       student ? "" : q,
     ],
@@ -67,6 +75,7 @@ function Report({
     queryFn: ({ signal }) =>
       fetchData(signal, {
         academic_year_id: String(year),
+        ...scope?.ids,
         ...(student ? { student_id: student } : { q }),
       }),
   });
@@ -94,29 +103,30 @@ function Report({
           </Button>
         )}
       </header>
-      {years.isError ? (
+      {scope && <AcademicContext />}
+      {!scope && years.isError ? (
         <Retry retry={() => years.refetch()} />
-      ) : years.isPending ? (
+      ) : !scope && years.isPending ? (
         <p role="status">Cargando años…</p>
       ) : !year ? (
         <p>No hay años escolares iniciados.</p>
       ) : (
         <>
           <div className={panel + " p-4 flex flex-wrap items-end gap-4"}>
-            <label className="grid gap-1 text-sm font-medium grow @sm:grow-0">
+            {!scope && <label className="grid gap-1 text-sm font-medium grow @sm:grow-0">
               Año escolar
               <select
                 className={field}
                 value={year}
                 onChange={(e) => select(student, e.target.value)}
               >
-                {years.data.years.map((y) => (
+                {years.data?.years.map((y) => (
                   <option key={y.id} value={y.id}>
                     {y.name}
                   </option>
                 ))}
               </select>
-            </label>
+            </label>}
             {student ? (
               <Button
                 variant="outline"
@@ -163,6 +173,7 @@ function Report({
               <StudentHistory
                 key={year + "-" + student}
                 year={year}
+                levelId={scope?.ids.educational_level_id}
                 profile={data.profile}
                 assigned={data.scope === "assigned"}
               />

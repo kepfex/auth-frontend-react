@@ -21,11 +21,10 @@ export default function Navbar({
   const { can } = useAccess();
   const usersPage = useMatch("/admin/users");
   const rolesPage = useMatch("/admin/roles");
-  const reports = useMatch("/admin/reports/*");
   const closures = useMatch("/admin/attendance-closures");
   const ownRooms = useMatch("/admin/my-classrooms");
   return (
-    <header className="h-16 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6 transition-colors">
+    <header className="min-h-16 flex-wrap gap-y-2 py-2 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6 transition-colors">
       {/* Left Section: Logo & Sidebar Toggle */}
       <div className="flex items-center space-x-3">
         <button
@@ -54,8 +53,8 @@ export default function Navbar({
       </div>
 
       {/* Right Section: Theme Selector & User Profile */}
-      <div className="flex items-center space-x-3 sm:space-x-4">
-        {can("configuracion.ver") && !reports && !closures && !ownRooms && !usersPage && !rolesPage && (
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+        {can("configuracion.ver") && !closures && !ownRooms && !usersPage && !rolesPage && (
           <>
             <AcademicYearSelector />
             <EducationalLevelSelector />

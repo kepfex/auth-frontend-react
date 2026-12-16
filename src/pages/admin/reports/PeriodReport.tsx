@@ -1,3 +1,7 @@
+import { isAxiosError } from "axios";
+import { reportFields, forPeriod } from "./academic-scope";
+import { AcademicContext } from "@/components/shared/AcademicContext";
+import { useReportScope } from "./ReportScope";
 import { ExportButtons } from "./ExportButtons";
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -46,8 +50,9 @@ export function PeriodReport<
   ) => ReactNode;
   render: (data: Data, change: (page: number) => void) => ReactNode;
 }) {
-  const today = schoolDate(new Date()).iso;
-  const [draft, set] = useState(() => initial(today));
+  const scope = useReportScope();
+  const today = (scope?.last ?? schoolDate(new Date()).iso);
+  const [draft, set] = useState(() => forPeriod(initial(today), scope));
   const [filters, apply] = useState(draft);
   const [page, change] = useState(1);
   const [more, toggle] = useState(false);
@@ -79,12 +84,12 @@ export function PeriodReport<
     draft.grade_section_id ? [options.grade_id.get(draft.grade_id), options.grade_section_id.get(draft.grade_section_id)].filter(Boolean).join(" · ") :
     [
       options.grade_id.get(draft.grade_id),
-      options.educational_level_id.get(draft.educational_level_id),
+      !scope && options.educational_level_id.get(draft.educational_level_id),
       draft.shift,
     ]
       .filter(Boolean)
       .join(" · ");
-  const valid = validPeriod(draft.from, draft.to, today);
+  const valid = validPeriod(draft.from, draft.to, today) && (!scope || draft.from >= scope.start);
   const dirty = JSON.stringify(draft) !== JSON.stringify(filters);
   const datesChanged = draft.from !== filters.from || draft.to !== filters.to;
   function update(k: keyof C, value: string) {
@@ -111,6 +116,7 @@ export function PeriodReport<
           />
         )}
       </header>
+      {scope && <AcademicContext />}
       <form
         className={
           panel +
@@ -140,13 +146,13 @@ export function PeriodReport<
                 className={field + " w-full"}
                 type="date"
                 required
-                max={today}
+                min={scope?.start} max={today}
                 value={draft[k]}
                 onChange={(e) =>
                   set({
                     ...draft,
-                    academic_year_id: "",
-                    educational_level_id: "",
+                    academic_year_id: scope?.ids.academic_year_id ?? "",
+                    educational_level_id: scope?.ids.educational_level_id ?? "",
                     grade_id: "",
                     shift: "",
                     grade_section_id: "",
@@ -166,11 +172,11 @@ export function PeriodReport<
           ) : (
             <div
               className={
-                "grid gap-3 @md:grid-cols-2 @4xl:grid-cols-5" +
+                "grid gap-3 @md:grid-cols-2 " + (scope ? "@4xl:grid-cols-3" : "@4xl:grid-cols-5") +
                 (stats ? " @3xl:col-span-2 order-last" : "")
               }
             >
-              {(Object.keys(fields) as (keyof typeof fields)[]).map((k) => (
+              {reportFields(fields, scope).map((k) => (
                 <label key={k} className={style}>
                   {fields[k]}
                   <select
@@ -238,12 +244,12 @@ export function PeriodReport<
           >
             <SlidersHorizontal />
             Aulas
-            {Object.keys(fields).some((k) => draft[k as keyof C]) ? " •" : ""}
+            {reportFields(fields, scope).some((k) => draft[k as keyof C]) ? " •" : ""}
           </Button>
           <Button
             type="button"
             variant="ghost"
-            onClick={() => submit(initial(today))}
+            onClick={() => submit(forPeriod(initial(today), scope))}
           >
             <RotateCcw />
             Limpiar
@@ -271,6 +277,8 @@ export function PeriodReport<
         <p role="status" className={muted}>
           Aplica los cambios para consultar los resultados.
         </p>
+      ) : scope && isAxiosError(report.error) && report.error.response?.status === 404 ? (
+        <p role="status">No hay aulas disponibles para el período y nivel seleccionados. Revisa las fechas o limpia los filtros.</p>
       ) : report.isError ? (
         <Retry retry={() => report.refetch()} />
       ) : !data ? (

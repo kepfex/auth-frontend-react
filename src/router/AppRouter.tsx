@@ -1,3 +1,4 @@
+import { ReportScope } from "@/pages/admin/reports/ReportScope";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import { AuthGuard } from "./guards/AuthGuard";
@@ -54,13 +55,15 @@ export const AppRouter = () => (
         {/* Rutas administrativas */}
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<DashboardPage />} />
-          <Route path="reports/individual" element={<IndividualPage />} />
-          <Route path="reports/incidents" element={<IncidentsPage />} />
-          <Route path="reports/justifications" element={<JustificationReportPage />} />
-          <Route path="reports/statistics" element={<StatisticsPage />} />
-          <Route path="reports/risk" element={<RiskPage />} />
-          <Route path="reports/monthly" element={<MonthlyPage />} />
-          <Route path="reports/daily" element={<DailyReportPage />} />
+          <Route element={<ReportScope />}>
+            <Route path="reports/individual" element={<IndividualPage />} />
+            <Route path="reports/incidents" element={<IncidentsPage />} />
+            <Route path="reports/justifications" element={<JustificationReportPage />} />
+            <Route path="reports/statistics" element={<StatisticsPage />} />
+            <Route path="reports/risk" element={<RiskPage />} />
+            <Route path="reports/monthly" element={<MonthlyPage />} />
+            <Route path="reports/daily" element={<DailyReportPage />} />
+          </Route>
           <Route path="attendance-closures" element={<ClosurePage />} />
           <Route path="my-classrooms" element={<MyClassroomsPage />} />
           <Route path="academic-years" element={<AcademicYearsPage />} />

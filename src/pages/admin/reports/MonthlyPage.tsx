@@ -1,3 +1,6 @@
+import { reportFields, inScope } from "./academic-scope";
+import { AcademicContext } from "@/components/shared/AcademicContext";
+import { useReportScope } from "./ReportScope";
 import { ExportButtons } from "./ExportButtons";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -95,11 +98,13 @@ const fields = {
   grade_section_id: "Sección",
 };
 function Report({ user }: { user: number }) {
-  const today = schoolDate(new Date()).iso.slice(0, 7);
+  const scope = useReportScope();
+  const today = (scope?.last ?? schoolDate(new Date()).iso).slice(0, 7);
   const [month, setMonth] = useState(today);
-  const [f, set] = useState(empty);
+  const defaults = { ...empty, ...scope?.ids };
+  const [f, set] = useState(defaults);
   const [selected, select] = useState<Selection | null>(null);
-  const valid = /^\d{4}-(0[1-9]|1[0-2])$/.test(month) && month <= today;
+  const valid = /^\d{4}-(0[1-9]|1[0-2])$/.test(month) && month <= today && (!scope || month >= scope.start.slice(0, 7));
   const list = useQuery({
     ...opts,
     enabled: valid,
@@ -112,7 +117,7 @@ function Report({ user }: { user: number }) {
         })
       ).data.data,
   });
-  const rooms = list.data?.rooms ?? [];
+  const rooms = inScope(list.data?.rooms ?? [], scope);
   const year = Number(f.academic_year_id || rooms[0]?.year_id) || null;
   const options = choices(rooms, year, f);
   const room = rooms.find((r) => String(r.id) === f.grade_section_id);
@@ -136,7 +141,7 @@ function Report({ user }: { user: number }) {
     const next = await list.refetch();
     if (room && next.data?.rooms.some((r) => r.id === room.id) && !next.isError)
       await report.refetch();
-    else set(empty);
+    else set(defaults);
   };
   return (
     <section className="@container mx-auto max-w-7xl min-w-0 space-y-5">
@@ -167,10 +172,11 @@ function Report({ user }: { user: number }) {
           </Button>
         </div>
       </header>
+      {scope && <AcademicContext />}
       <div
         className={
           panel +
-          " p-4 grid gap-3 grid-cols-1 @xs:grid-cols-2 @2xl:grid-cols-3 @5xl:grid-cols-[1.3fr_1fr_1fr_1fr_1fr_1.9fr]"
+          " p-4 grid gap-3 grid-cols-1 @xs:grid-cols-2 @2xl:grid-cols-3 " + (scope ? "@4xl:grid-cols-4" : "@5xl:grid-cols-[1.3fr_1fr_1fr_1fr_1fr_1.9fr]")
         }
       >
         <label className="grid gap-1.5 min-w-0 font-medium text-sm">
@@ -178,16 +184,16 @@ function Report({ user }: { user: number }) {
           <input
             className={field + " w-full"}
             type="month"
-            max={today}
+            min={scope?.start.slice(0, 7)} max={today}
             value={month}
             onChange={(e) => {
               setMonth(e.target.value);
-              set(empty);
+              set(defaults);
               select(null);
             }}
           />
         </label>
-        {(Object.keys(fields) as (keyof typeof fields)[]).map((key) => (
+        {reportFields(fields, scope).map((key) => (
           <label key={key} className="grid gap-1.5 min-w-0 text-sm font-medium">
             {fields[key]}
             <select
@@ -216,7 +222,7 @@ function Report({ user }: { user: number }) {
         ))}
       </div>
       {!valid ? (
-        <p role="alert">Elige el mes actual o uno anterior.</p>
+        <p role="alert">Elige un mes válido del año seleccionado.</p>
       ) : list.isError || report.isError ? (
         <Retry retry={() => void refresh()} />
       ) : list.isPending || (room && report.isPending) ? (
@@ -232,7 +238,7 @@ function Report({ user }: { user: number }) {
           <p className={muted}>
             {list.data?.scope === "assigned"
               ? "Solo verás las fechas de tus asignaciones."
-              : "Puedes filtrar las aulas por nivel, grado y turno."}
+              : "Selecciona el grado y después la sección."}
           </p>
         </div>
       ) : (

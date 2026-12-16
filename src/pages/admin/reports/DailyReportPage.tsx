@@ -1,3 +1,7 @@
+import { isAxiosError } from "axios";
+import { reportFields, inScope } from "./academic-scope";
+import { AcademicContext } from "@/components/shared/AcademicContext";
+import { useReportScope } from "./ReportScope";
 import { ExportButtons } from "./ExportButtons";
 import { useEffect, useState } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
@@ -118,9 +122,11 @@ export function DailyReportPage() {
 }
 
 function ReportView({ user }: { user: number }) {
-  const today = schoolDate(new Date()).iso;
+  const scope = useReportScope();
+  const today = (scope?.last ?? schoolDate(new Date()).iso);
   const [date, setDate] = useState(today);
-  const [filters, set] = useState(empty);
+  const defaults = { ...empty, ...scope?.ids };
+  const [filters, set] = useState(defaults);
   const [search, type] = useState("");
   const [page, change] = useState(1);
   const [detail, show] = useState<Row | null>(null);
@@ -133,7 +139,7 @@ function ReportView({ user }: { user: number }) {
     return () => clearTimeout(timer);
   }, [search, filters.q]);
   function reset() {
-    set(empty);
+    set(defaults);
     type("");
     change(1);
     show(null);
@@ -142,7 +148,7 @@ function ReportView({ user }: { user: number }) {
     set((f) => updateFilter(f, key, value));
     change(1);
   }
-  const valid = Boolean(date) && date <= today;
+  const valid = Boolean(date) && date <= today && (!scope || date >= scope.start);
   const params = {
     date,
     page,
@@ -167,7 +173,7 @@ function ReportView({ user }: { user: number }) {
     valid && query.data?.date === date && !query.isError
       ? query.data
       : undefined;
-  const rooms = data?.rooms ?? [];
+  const rooms = inScope(data?.rooms ?? [], scope);
   const options = choices(rooms, data?.year_id ?? null, filters);
   const result = data?.result;
   const selected = result?.items.find(
@@ -205,10 +211,11 @@ function ReportView({ user }: { user: number }) {
           </Button>
         </div>
       </header>
+      {scope && <AcademicContext />}
       <div
         className={
           panel +
-          " p-4 grid gap-3 grid-cols-1 @xs:grid-cols-2 @2xl:grid-cols-3 @5xl:grid-cols-6"
+          " p-4 grid gap-3 grid-cols-1 @xs:grid-cols-2 @2xl:grid-cols-3 " + (scope ? "@4xl:grid-cols-4" : "@5xl:grid-cols-6")
         }
       >
         <label className="grid gap-1.5 min-w-0 text-sm font-medium">
@@ -216,7 +223,7 @@ function ReportView({ user }: { user: number }) {
           <input
             className={field + " w-full"}
             type="date"
-            max={today}
+            min={scope?.start} max={today}
             value={date}
             onChange={(e) => {
               setDate(e.target.value);
@@ -224,7 +231,7 @@ function ReportView({ user }: { user: number }) {
             }}
           />
         </label>
-        {(Object.keys(fields) as (keyof typeof fields)[]).map((key) => (
+        {reportFields(fields, scope).map((key) => (
           <label className="grid gap-1.5 min-w-0 text-sm font-medium" key={key}>
             {fields[key]}
             <select
@@ -285,7 +292,9 @@ function ReportView({ user }: { user: number }) {
         </select>
       </div>
       {!valid ? (
-        <p role="alert">Selecciona hoy o una fecha anterior.</p>
+        <p role="alert">Elige una fecha válida dentro del año seleccionado.</p>
+      ) : scope && isAxiosError(query.error) && query.error.response?.status === 404 ? (
+        <p role="status">No hay aulas disponibles para esta fecha y nivel. Prueba otra fecha o cambia el nivel.</p>
       ) : query.isError ? (
         <div role="alert" className={panel + " p-6"}>
           {getApiErrorMessage(

@@ -183,10 +183,12 @@ function RecordList({
 }
 export function StudentHistory({
   year,
+  levelId,
   profile: p,
   assigned,
 }: {
   year: number;
+  levelId?: string;
   profile: Profile;
   assigned: boolean;
 }) {
@@ -329,7 +331,7 @@ export function StudentHistory({
           </select>
           <ExportButtons
             report="individual"
-            params={{ academic_year_id: year, student_id: p.id, period }}
+            params={{ academic_year_id: year, educational_level_id: levelId, student_id: p.id, period }}
           />
         </div>
       </div>
