@@ -1,3 +1,4 @@
+import { EMBLEM_MM, PHOTO, fitLogo, type CredentialIdentity } from "./credentialIdentity";
 import { jsPDF } from "jspdf";
 import QRCode from "qrcode";
 
@@ -23,6 +24,7 @@ const ROWS_PER_PAGE = 4;
 const CARDS_PER_PAGE = CARDS_PER_ROW * ROWS_PER_PAGE;
 
 interface GenerateCredentialsPdfOptions {
+  identity: CredentialIdentity;
   data: ClassroomCredentialData;
   students: CredentialStudent[];
   academicYearName: string;
@@ -32,7 +34,7 @@ function drawStudentPhotoPlaceholder(pdf: jsPDF, x: number, y: number): void {
   // Espacio reservado para fotografía futura.
   pdf.setFillColor(241, 245, 249);
   pdf.setDrawColor(203, 213, 225);
-  pdf.roundedRect(x, y, 19, 28, 1, 1, "FD");
+  pdf.roundedRect(x, y, PHOTO.width, PHOTO.height, 1, 1, "FD");
 
   // Silueta predeterminada.
   pdf.setFillColor(148, 163, 184);
@@ -48,6 +50,7 @@ function drawCredential(
   pdf: jsPDF,
   student: CredentialStudent,
   data: ClassroomCredentialData,
+  identity: CredentialIdentity,
   year: string,
   qrImage: string,
   x: number,
@@ -62,24 +65,27 @@ function drawCredential(
   pdf.setFillColor(22, 60, 112);
   pdf.rect(x, y, CARD_WIDTH, 12, "F");
 
-  // Insignia provisional.
-  pdf.setDrawColor(255, 255, 255);
-  pdf.setLineWidth(0.25);
-  pdf.circle(x + 7, y + 6, 4, "S");
-
+  const center = x + 2.5 + EMBLEM_MM / 2;
   pdf.setTextColor(255, 255, 255);
   pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(7);
-  pdf.text("6099", x + 7, y + 6.8, {
-    align: "center",
-  });
+  if (identity.logo) {
+    const { width, height } = fitLogo(identity.logo);
+    pdf.addImage(identity.logo.dataUrl, identity.logo.format,
+      center - width / 2, y + 6 - height / 2, width, height, "institution-logo");
+  } else {
+    pdf.setDrawColor(255, 255, 255);
+    pdf.setLineWidth(0.25);
+    pdf.circle(center, y + 6, EMBLEM_MM / 2, "S");
+    pdf.setFontSize(7);
+    pdf.text(identity.initials, center, y + 6.8, { align: "center" });
+  }
 
-  pdf.setFontSize(10);
-  pdf.text("I.E. 6099 PERÚ ESPAÑA", x + 13, y + 5.5);
-
+  const twoLines = identity.lines.length === 2;
+  pdf.setFontSize(identity.fontSize);
+  pdf.text(identity.lines, x + 13.5, y + (twoLines ? 3.6 : 5.6), { lineHeightFactor: 1.1 });
   pdf.setFont("helvetica", "normal");
   pdf.setFontSize(6.5);
-  pdf.text(`CREDENCIAL ESCOLAR - ${year}`, x + 13, y + 9);
+  pdf.text(`CREDENCIAL ESCOLAR · ${year}`, x + 13.5, y + (twoLines ? 9.9 : 9));
 
   // Fotografía predeterminada.
   drawStudentPhotoPlaceholder(pdf, x + 3, y + 15);
@@ -145,6 +151,7 @@ function drawCredential(
 }
 
 export async function generateCredentialsPdf({
+  identity,
   data,
   students,
   academicYearName,
@@ -199,7 +206,7 @@ export async function generateCredentialsPdf({
 
     const y = MARGIN_Y + row * (CARD_HEIGHT + GAP_Y);
 
-    drawCredential(pdf, student, data, academicYearName, qrImages[index], x, y);
+    drawCredential(pdf, student, data, identity, academicYearName, qrImages[index], x, y);
   });
 
   const safeYear = academicYearName.replace(/[^a-zA-Z0-9_-]/g, "_");

@@ -1,3 +1,5 @@
+import { useInstitution } from "@/features/institution/hooks/useInstitution";
+import { createIdentity, type CredentialIdentity } from "@/features/credential-print/lib/credentialIdentity";
 import { useState } from "react";
 import { RefreshCw, QrCode, Loader2, Users,  } from "lucide-react";
 
@@ -93,6 +95,8 @@ function CredentialWorkspace({
   const [classroomId, setClassroomId] = useState<number | undefined>();
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [gradeId, setGradeId] = useState<number | null>(null);
+  const { refetch: refreshInstitution } = useInstitution();
+  const [identity, setIdentity] = useState<CredentialIdentity | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -181,7 +185,16 @@ function CredentialWorkspace({
 
     try {
       // Forzar una consulta actualizada desde Laravel.
-      const result = await refetch();
+      const [result, settings] = await Promise.all([refetch(), refreshInstitution()]);
+      if (settings.isError) {
+        toast.error("No se pudieron consultar los datos de la institución. Vuelve a intentarlo.");
+        return;
+      }
+      const header = createIdentity(settings.data);
+      if (!header) {
+        toast.warning("Completa el nombre y la abreviatura en Datos generales antes de imprimir.");
+        return;
+      }
 
       if (result.isError || !result.data) {
         toast.error("No se pudo preparar la vista previa", {
@@ -217,6 +230,7 @@ function CredentialWorkspace({
         return;
       }
 
+      setIdentity(header);
       setPreviewOpen(true);
 
       toast.success("Vista previa preparada", {
@@ -462,8 +476,9 @@ function CredentialWorkspace({
         </Card>
       )}
 
-      {data && (
+      {data && identity && (
         <CredentialPreviewDialog
+          identity={identity}
           open={previewOpen}
           onOpenChange={setPreviewOpen}
           data={data}

@@ -1,3 +1,5 @@
+import { institutionApi } from "@/features/institution/api/institution.api";
+import { matchesIdentity, type CredentialIdentity } from "../lib/credentialIdentity";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Loader2, FileDown } from "lucide-react";
 import { toast } from "sonner";
@@ -24,6 +26,7 @@ import {
 import { generateCredentialsPdf } from "../lib/generateCredentialsPdf";
 
 type Props = {
+  identity: CredentialIdentity;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   data: ClassroomCredentialData;
@@ -34,6 +37,7 @@ type Props = {
 
 export function CredentialPreviewDialog(props: Props) {
   const {
+    identity,
     open,
     onOpenChange,
     data,
@@ -56,10 +60,15 @@ export function CredentialPreviewDialog(props: Props) {
 
     try {
       // 1. Consultar información actualizada desde Laravel.
-      const latest = await credentialPrintApi.getStudents(
-        data.academic_year_id,
-        data.grade_section_id,
-      );
+      const [latest, institution] = await Promise.all([
+        credentialPrintApi.getStudents(data.academic_year_id, data.grade_section_id),
+        institutionApi.get(),
+      ]);
+      if (!matchesIdentity(identity, institution)) {
+        onOpenChange(false);
+        toast.warning("Los datos institucionales cambiaron. Vuelve a preparar la vista previa.");
+        return;
+      }
 
       // 2. Comprobar que seguimos trabajando
       // con el mismo año académico y aula.
@@ -119,6 +128,7 @@ export function CredentialPreviewDialog(props: Props) {
 
       // 6. Generar y descargar el archivo.
       await generateCredentialsPdf({
+        identity,
         data: latest,
         students: validatedStudents,
         academicYearName,
@@ -144,6 +154,7 @@ export function CredentialPreviewDialog(props: Props) {
   function card(student: CredentialStudent) {
     return (
       <SchoolCredential
+        identity={identity}
         key={student.student_id}
         student={student}
         academicYear={academicYearName}
