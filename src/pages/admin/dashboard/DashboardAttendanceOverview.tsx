@@ -20,7 +20,7 @@ export function DashboardAttendanceOverview() {
   const yearStart = year ? dateOnly(year.start_date) : "";
   const yearEnd = year ? dateOnly(year.end_date) : "";
   const to = yearEnd && yearEnd < today ? yearEnd : today;
-  const monthStart = today.slice(0, 8) + "01";
+  const monthStart = to.slice(0, 8) + "01";
   const from = yearStart && yearStart > monthStart ? yearStart : monthStart;
   const hasPermission = can("reportes.ver") && can("reportes.estadisticas");
   const hasContext = !!year?.id && !!level?.id;
@@ -34,7 +34,7 @@ export function DashboardAttendanceOverview() {
     enabled: !session.isPending && hasPermission && hasContext && validRange,
   });
   const timeline = report.data?.result?.timeline ?? [];
-  const todayMetrics = timeline.find((item) => item.date === today)?.metrics ?? null;
+  const selectedDayMetrics = timeline.find((item) => item.date === to)?.metrics ?? null;
   const monthlyMetrics = report.data?.result?.metrics;
 
   return (
@@ -80,7 +80,7 @@ export function DashboardAttendanceOverview() {
         </div>
       ) : (
         <>
-          <AttendanceKpiCards metrics={todayMetrics} />
+          <AttendanceKpiCards metrics={selectedDayMetrics} date={to} />
           <AttendanceTrendChart timeline={timeline} />
           {monthlyMetrics && (
             <p className="text-xs text-muted-foreground">
