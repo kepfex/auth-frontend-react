@@ -1,0 +1,505 @@
+diff --git a/src/pages/admin/DashboardPage.tsx b/src/pages/admin/DashboardPage.tsx
+index c0e115f..96dd888 100644
+--- a/src/pages/admin/DashboardPage.tsx
++++ b/src/pages/admin/DashboardPage.tsx
+@@ -1,76 +1,17 @@
+-import { Link } from "react-router-dom";
+-import {
+-  ArrowUpRight,
+-  BookOpen,
+-  UserRoundSearch,
+-  ChartColumn,
+-  FileCheck2,
+-  ClockAlert,
+-  CalendarClock,
+-  CalendarCheck,
+-  CalendarDays,
+-  ChartNoAxesCombined,
+-  Contact,
+-  GraduationCap,
+-  School,
+-  IdCard,
+-  ScanQrCode,
+-  ShieldCheck,
+-  Users,
+-} from "lucide-react";
+ import { useAuthStore } from "@/features/auth/store/auth.store";
+-import { useAccess } from "@/features/users/accounts";
+-import { canVisit } from "@/router/access";
++import { DashboardAttendanceOverview } from "./dashboard/DashboardAttendanceOverview";
+ 
+-const shortcuts = [
+-  { path: "/admin/attendance-closures", label: "Cierre diario", icon: CalendarCheck },
+-  { path: "/admin/reports/daily", label: "Asistencia diaria", icon: ChartNoAxesCombined },
+-  { path: "/admin/reports/monthly", label: "Asistencia mensual", icon: CalendarDays },
+-  { path: "/admin/reports/individual", label: "Historial del estudiante", icon: Contact },
+-  { path: "/admin/reports/incidents", label: "Tardanzas y faltas", icon: ClockAlert },
+-  { path: "/admin/reports/justifications", label: "Justificaciones", icon: FileCheck2 },
+-  { path: "/admin/reports/statistics", label: "Estadísticas", icon: ChartColumn },
+-  { path: "/admin/reports/risk", label: "Estudiantes en riesgo", icon: UserRoundSearch },
+-  { path: "/admin/my-classrooms", label: "Mis aulas", icon: School },
+-  { path: "/admin/students", label: "Estudiantes", icon: GraduationCap },
+-  { path: "/admin/enrollments", label: "Matrículas", icon: BookOpen },
+-  {
+-    path: "/admin/attendance-settings",
+-    label: "Horarios y calendario",
+-    icon: CalendarClock,
+-  },
+-  { path: "/admin/credentials", label: "Credenciales escolares", icon: IdCard },
+-  { path: "/admin/employees", label: "Empleados", icon: Contact },
+-  { path: "/admin/users", label: "Usuarios", icon: Users },
+-  { path: "/admin/roles", label: "Roles y permisos", icon: ShieldCheck },
+-  { path: "/kiosk/attendance", label: "Kiosco QR", icon: ScanQrCode },
+-];
+ export function DashboardPage() {
+-  const user = useAuthStore((s) => s.user);
+-  const { can } = useAccess();
++  const user = useAuthStore((state) => state.user);
++
+   return (
+     <section className="space-y-6">
+       <header className="rounded-2xl bg-linear-to-br from-indigo-600 to-indigo-800 p-6 text-white sm:p-8">
+         <p className="mb-2 text-sm text-indigo-100">Panel institucional</p>
+         <h1 className="text-2xl font-bold">Hola, {user?.name}</h1>
+-        <p className="mt-1 text-sm text-indigo-100">{user?.email}</p>
++        <p className="mt-1 text-sm text-indigo-100">Resumen general del control de asistencia.</p>
+       </header>
+-      <h2 className="text-lg font-semibold">Accesos rápidos</h2>
+-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+-        {shortcuts
+-          .filter((item) => canVisit(item.path, can))
+-          .map(({ path, label, icon: Icon }) => (
+-            <Link
+-              key={path}
+-              to={path}
+-              className="flex items-center gap-3 rounded-xl border border-slate-200 bg-card p-5 font-medium shadow-sm hover:border-indigo-400 dark:border-slate-700"
+-            >
+-              <Icon className="size-5 text-indigo-500" />
+-              {label}
+-              <ArrowUpRight className="ml-auto size-4 text-slate-400" />
+-            </Link>
+-          ))}
+-      </div>
++      <DashboardAttendanceOverview />
+     </section>
+   );
+ }
+diff --git a/src/pages/admin/dashboard/DashboardAttendanceOverview.tsx b/src/pages/admin/dashboard/DashboardAttendanceOverview.tsx
+new file mode 100644
+index 0000000..7e606b2
+--- /dev/null
++++ b/src/pages/admin/dashboard/DashboardAttendanceOverview.tsx
+@@ -0,0 +1,98 @@
++import { AlertCircle, LoaderCircle } from "lucide-react";
++import { useAccess } from "@/features/users/accounts";
++import { useAppContextStore } from "@/store/app-context.store";
++import { AcademicContext } from "@/components/shared/AcademicContext";
++import { schoolDate } from "@/features/assistant/roster";
++import { useDashboardAttendance } from "./useDashboardAttendance";
++import { AttendanceKpiCards } from "./components/AttendanceKpiCards";
++import { AttendanceTrendChart } from "./components/AttendanceTrendChart";
++import { DailyAttendanceShortcut } from "./components/DailyAttendanceShortcut";
++
++function dateOnly(value: string) {
++  return value.slice(0, 10);
++}
++
++export function DashboardAttendanceOverview() {
++  const { id, can, session } = useAccess(true);
++  const year = useAppContextStore((state) => state.academicYear);
++  const level = useAppContextStore((state) => state.educationalLevel);
++  const today = schoolDate(new Date()).iso;
++  const yearStart = year ? dateOnly(year.start_date) : "";
++  const yearEnd = year ? dateOnly(year.end_date) : "";
++  const to = yearEnd && yearEnd < today ? yearEnd : today;
++  const monthStart = to.slice(0, 8) + "01";
++  const from = yearStart && yearStart > monthStart ? yearStart : monthStart;
++  const hasPermission = can("reportes.ver") && can("reportes.estadisticas");
++  const hasContext = !!year?.id && !!level?.id;
++  const validRange = !!from && !!to && from <= to;
++  const report = useDashboardAttendance({
++    userId: id ?? null,
++    yearId: year?.id ?? null,
++    levelId: level?.id ?? null,
++    from,
++    to,
++    enabled: !session.isPending && hasPermission && hasContext && validRange,
++  });
++  const timeline = report.data?.result?.timeline ?? [];
++  const selectedDayMetrics = timeline.find((item) => item.date === to)?.metrics ?? null;
++  const monthlyMetrics = report.data?.result?.metrics;
++
++  return (
++    <div className="space-y-6">
++      <div className="flex flex-wrap items-start justify-between gap-3">
++        <div>
++          <h2 className="text-lg font-semibold">Resumen de asistencia</h2>
++          <p className="text-sm text-muted-foreground">Indicadores diarios y evolución del período académico seleccionado.</p>
++        </div>
++        <AcademicContext />
++      </div>
++
++      {session.isPending ? (
++        <div role="status" className="flex items-center gap-2 rounded-xl border p-5 text-sm text-muted-foreground">
++          <LoaderCircle className="size-4 animate-spin" /> Cargando permisos…
++        </div>
++      ) : !hasContext ? (
++        <div role="status" className="rounded-xl border p-5 text-sm text-muted-foreground">
++          Selecciona el año académico y el nivel educativo en la barra superior para consultar los indicadores.
++        </div>
++      ) : !hasPermission ? (
++        <div role="status" className="rounded-xl border p-5 text-sm text-muted-foreground">
++          Tu cuenta no tiene permisos para consultar las estadísticas de asistencia.
++        </div>
++      ) : !validRange ? (
++        <div role="status" className="rounded-xl border p-5 text-sm text-muted-foreground">
++          El año académico seleccionado todavía no tiene un período disponible para mostrar.
++        </div>
++      ) : report.isPending ? (
++        <div role="status" className="flex items-center gap-2 rounded-xl border p-5 text-sm text-muted-foreground">
++          <LoaderCircle className="size-4 animate-spin" /> Cargando estadísticas de asistencia…
++        </div>
++      ) : report.isError ? (
++        <div role="alert" className="flex items-start gap-3 rounded-xl border border-destructive/30 p-4 text-sm">
++          <AlertCircle className="mt-0.5 size-4 shrink-0 text-destructive" />
++          <div className="min-w-0 flex-1">
++            <p className="font-medium">No se pudo cargar el resumen de asistencia.</p>
++            <p className="mt-1 text-muted-foreground">Verifica tus permisos y la conexión con el servidor.</p>
++            <button type="button" className="mt-2 font-medium text-primary underline underline-offset-4" onClick={() => void report.refetch()}>
++              Reintentar
++            </button>
++          </div>
++        </div>
++      ) : (
++        <>
++          <AttendanceKpiCards metrics={selectedDayMetrics} date={to} />
++          <AttendanceTrendChart timeline={timeline} />
++          {monthlyMetrics && (
++            <p className="text-xs text-muted-foreground">
++              Acumulado del mes: {monthlyMetrics.closed.toLocaleString("es-PE")} jornadas cerradas ·
++              {monthlyMetrics.pending.toLocaleString("es-PE")} pendientes ·
++              {monthlyMetrics.review_count.toLocaleString("es-PE")} por revisar.
++            </p>
++          )}
++        </>
++      )}
++
++      <DailyAttendanceShortcut />
++    </div>
++  );
++}
+diff --git a/src/pages/admin/dashboard/components/AttendanceKpiCards.tsx b/src/pages/admin/dashboard/components/AttendanceKpiCards.tsx
+new file mode 100644
+index 0000000..dc2aa74
+--- /dev/null
++++ b/src/pages/admin/dashboard/components/AttendanceKpiCards.tsx
+@@ -0,0 +1,61 @@
++import { CalendarCheck2, Clock3, UserRoundCheck, UserRoundX } from "lucide-react";
++import type { AttendanceMetrics } from "../dashboard.types";
++import { formatPercent } from "../dashboard.types";
++
++function KpiCard({
++  label, value, detail, icon: Icon, tone,
++}: {
++  label: string; value: string | number; detail: string; icon: typeof UserRoundCheck; tone: string;
++}) {
++  return (
++    <article className="min-w-0 rounded-xl border bg-card p-4 shadow-sm">
++      <div className="flex items-center justify-between gap-3">
++        <p className="text-sm font-medium text-muted-foreground">{label}</p>
++        <span className={"grid size-9 shrink-0 place-items-center rounded-lg " + tone}>
++          <Icon className="size-4" aria-hidden />
++        </span>
++      </div>
++      <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums">{value}</p>
++      <p className="mt-1 text-xs text-muted-foreground">{detail}</p>
++    </article>
++  );
++}
++
++export function AttendanceKpiCards({ metrics, date }: { metrics: AttendanceMetrics | null; date: string }) {
++  const present = metrics ? metrics.complete + metrics.partial : 0;
++  const late = metrics ? metrics.incidents.T + metrics.incidents.TJ : 0;
++  const hasClosure = !!metrics?.closed;
++  return (
++    <section aria-labelledby="today-attendance-title" className="space-y-3">
++      <div className="flex flex-wrap items-end justify-between gap-2">
++        <div>
++          <h2 id="today-attendance-title" className="text-lg font-semibold">Asistencia del día</h2>
++          <p className="text-sm text-muted-foreground">Indicadores de asistencia para el {new Date(date + "T12:00:00").toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" })}.</p>
++        </div>
++        {metrics && (
++          <p className="text-xs text-muted-foreground">
++            {metrics.closed.toLocaleString("es-PE")} jornadas cerradas
++          </p>
++        )}
++      </div>
++      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
++        <KpiCard label="Presencia" value={formatPercent(hasClosure ? metrics!.percentages.presence : null)}
++          detail={hasClosure ? present.toLocaleString("es-PE") + " presentes o parciales" : "Aún no hay cierre"}
++          icon={UserRoundCheck} tone="bg-emerald-500/10 text-emerald-600" />
++        <KpiCard label="Presentes" value={hasClosure ? present.toLocaleString("es-PE") : "—"}
++          detail="Jornadas completas y parciales" icon={CalendarCheck2} tone="bg-sky-500/10 text-sky-600" />
++        <KpiCard label="Ausencias" value={hasClosure ? metrics!.absent.toLocaleString("es-PE") : "—"}
++          detail={hasClosure ? (metrics!.days.FJ ?? 0) + " justificadas" : "Sin datos de cierre"}
++          icon={UserRoundX} tone="bg-rose-500/10 text-rose-600" />
++        <KpiCard label="Tardanzas" value={hasClosure ? late.toLocaleString("es-PE") : "—"}
++          detail={hasClosure ? (metrics!.incidents.TJ ?? 0) + " justificadas" : "Sin datos de cierre"}
++          icon={Clock3} tone="bg-amber-500/10 text-amber-600" />
++      </div>
++      {metrics && (metrics.pending > 0 || metrics.review_count > 0) && (
++        <p className="text-xs text-muted-foreground">
++          Pendientes de cierre: {metrics.pending} · Registros por revisar: {metrics.review_count}
++        </p>
++      )}
++    </section>
++  );
++}
+diff --git a/src/pages/admin/dashboard/components/AttendanceTrendChart.tsx b/src/pages/admin/dashboard/components/AttendanceTrendChart.tsx
+new file mode 100644
+index 0000000..e712904
+--- /dev/null
++++ b/src/pages/admin/dashboard/components/AttendanceTrendChart.tsx
+@@ -0,0 +1,63 @@
++import type { DashboardTimelineItem } from "../dashboard.types";
++import { formatPercent, groupTimelineByWeek, presencePercent, shortDate } from "../dashboard.types";
++
++function Bar({ label, value, caption }: { label: string; value: number | null; caption: string }) {
++  return (
++    <div className="min-w-0 flex-1 text-center">
++      <p className="mb-2 text-xs font-medium tabular-nums">{value === null ? "—" : Math.round(value) + "%"}</p>
++      <div className="mx-auto flex h-32 w-full max-w-12 items-end overflow-hidden rounded-t-md bg-muted/70">
++        <div className="w-full rounded-t-md bg-primary transition-[height]" style={{ height: (value ?? 0) + "%" }} />
++      </div>
++      <p className="mt-2 truncate text-[11px] text-muted-foreground" title={caption}>{label}</p>
++    </div>
++  );
++}
++
++export function AttendanceTrendChart({ timeline }: { timeline: DashboardTimelineItem[] }) {
++  const lastWeek = timeline.slice(-7);
++  const monthlyWeeks = groupTimelineByWeek(timeline);
++  const weekHasData = lastWeek.some((day) => day.metrics.closed > 0);
++  const monthHasData = monthlyWeeks.some((week) => (week.metrics?.closed ?? 0) > 0);
++  return (
++    <div className="grid gap-4 xl:grid-cols-2">
++      <section className="min-w-0 rounded-xl border bg-card p-4 shadow-sm">
++        <div className="mb-4">
++          <h2 className="font-semibold">Últimos 7 días</h2>
++          <p className="text-sm text-muted-foreground">Porcentaje de presencia por día.</p>
++        </div>
++        {weekHasData ? (
++          <div className="flex min-w-0 items-end gap-2">
++            {lastWeek.map((day) => (
++              <Bar key={day.date} label={shortDate(day.date)} caption={day.date}
++                value={presencePercent(day.metrics)} />
++            ))}
++          </div>
++        ) : (
++          <p className="py-10 text-center text-sm text-muted-foreground">Todavía no hay jornadas cerradas en los últimos días.</p>
++        )}
++      </section>
++      <section className="min-w-0 rounded-xl border bg-card p-4 shadow-sm">
++        <div className="mb-4">
++          <h2 className="font-semibold">Este mes</h2>
++          <p className="text-sm text-muted-foreground">Evolución de presencia agrupada por semana.</p>
++        </div>
++        {monthHasData ? (
++          <div className="flex min-w-0 items-end gap-3">
++            {monthlyWeeks.map((week) => (
++              <Bar key={week.label} label={week.label}
++                caption={week.range + " · " + (week.metrics?.closed ?? 0) + " jornadas cerradas"}
++                value={presencePercent(week.metrics)} />
++            ))}
++          </div>
++        ) : (
++          <p className="py-10 text-center text-sm text-muted-foreground">No hay jornadas cerradas durante este mes.</p>
++        )}
++        {monthHasData && (
++          <p className="mt-3 text-xs text-muted-foreground">
++            Cada porcentaje se calcula sobre las jornadas cerradas de esa semana.
++          </p>
++        )}
++      </section>
++    </div>
++  );
++}
+diff --git a/src/pages/admin/dashboard/components/DailyAttendanceShortcut.tsx b/src/pages/admin/dashboard/components/DailyAttendanceShortcut.tsx
+new file mode 100644
+index 0000000..0940e20
+--- /dev/null
++++ b/src/pages/admin/dashboard/components/DailyAttendanceShortcut.tsx
+@@ -0,0 +1,20 @@
++import { ArrowUpRight, ClipboardCheck } from "lucide-react";
++import { Link } from "react-router-dom";
++
++export function DailyAttendanceShortcut() {
++  return (
++    <Link
++      to="/admin/reports/daily"
++      className="group flex items-center gap-4 rounded-xl border bg-card p-4 shadow-sm transition-colors hover:border-primary/50 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
++    >
++      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
++        <ClipboardCheck className="size-5" aria-hidden />
++      </span>
++      <span className="min-w-0 flex-1">
++        <span className="block font-semibold">Asistencia diaria</span>
++        <span className="mt-0.5 block text-sm text-muted-foreground">Consultar y gestionar los registros de asistencia.</span>
++      </span>
++      <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
++    </Link>
++  );
++}
+diff --git a/src/pages/admin/dashboard/dashboard.types.ts b/src/pages/admin/dashboard/dashboard.types.ts
+new file mode 100644
+index 0000000..ad8b1a3
+--- /dev/null
++++ b/src/pages/admin/dashboard/dashboard.types.ts
+@@ -0,0 +1,103 @@
++export type AttendanceMetrics = {
++  school_days: number;
++  closed: number;
++  pending: number;
++  complete: number;
++  partial: number;
++  absent: number;
++  days: Record<string, number>;
++  incidents: { T: number; TJ: number; SA: number };
++  justified_early_exits: number;
++  review_count: number;
++  review_reasons: Record<string, number>;
++  percentages: {
++    complete: number | null;
++    presence: number | null;
++    absence: number | null;
++  };
++};
++
++export type DashboardTimelineItem = {
++  date: string;
++  metrics: AttendanceMetrics;
++};
++
++export type DashboardAttendanceResponse = {
++  rooms: {
++    id: number;
++    year_id: number;
++    year: string;
++    level_id: number;
++    level: string;
++    grade_id: number;
++    grade: string;
++    section: string;
++    shift: string;
++  }[];
++  year_id: number | null;
++  scope: "institution" | "assigned";
++  from: string;
++  to: string;
++  result: null | {
++    metrics: AttendanceMetrics;
++    classrooms: { grade_section_id: number; metrics: AttendanceMetrics }[];
++    timeline: DashboardTimelineItem[];
++  };
++};
++
++export function sumMetrics(items: DashboardTimelineItem[]): AttendanceMetrics | null {
++  if (!items.length) return null;
++  const total: AttendanceMetrics = {
++    school_days: 0, closed: 0, pending: 0, complete: 0, partial: 0, absent: 0,
++    days: {}, incidents: { T: 0, TJ: 0, SA: 0 }, justified_early_exits: 0,
++    review_count: 0, review_reasons: {}, percentages: { complete: null, presence: null, absence: null },
++  };
++  for (const { metrics } of items) {
++    total.school_days += metrics.school_days;
++    total.closed += metrics.closed;
++    total.pending += metrics.pending;
++    total.complete += metrics.complete;
++    total.partial += metrics.partial;
++    total.absent += metrics.absent;
++    total.review_count += metrics.review_count;
++    total.justified_early_exits += metrics.justified_early_exits;
++    for (const [key, value] of Object.entries(metrics.days)) total.days[key] = (total.days[key] ?? 0) + value;
++    for (const key of ["T", "TJ", "SA"] as const) total.incidents[key] += metrics.incidents[key] ?? 0;
++    for (const [key, value] of Object.entries(metrics.review_reasons)) total.review_reasons[key] = (total.review_reasons[key] ?? 0) + value;
++  }
++  const present = total.complete + total.partial;
++  total.percentages = {
++    complete: total.closed ? (100 * total.complete) / total.closed : null,
++    presence: total.closed ? (100 * present) / total.closed : null,
++    absence: total.closed ? (100 * total.absent) / total.closed : null,
++  };
++  return total;
++}
++
++export function presencePercent(metrics: AttendanceMetrics | null | undefined) {
++  if (!metrics?.closed) return null;
++  return (100 * (metrics.complete + metrics.partial)) / metrics.closed;
++}
++
++export function formatPercent(value: number | null) {
++  return value === null ? "Sin cierre" : value.toLocaleString("es-PE", { maximumFractionDigits: 1 }) + " %";
++}
++
++export function shortDate(iso: string) {
++  return new Date(iso + "T12:00:00").toLocaleDateString("es-PE", { weekday: "short", day: "2-digit" });
++}
++
++export function groupTimelineByWeek(items: DashboardTimelineItem[]) {
++  const weeks = new Map<string, DashboardTimelineItem[]>();
++  for (const item of items) {
++    const date = new Date(item.date + "T12:00:00");
++    date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
++    const monday = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
++    weeks.set(monday, [...(weeks.get(monday) ?? []), item]);
++  }
++  return [...weeks.entries()].map(([start, days], index) => ({
++    label: "Sem. " + (index + 1),
++    range: shortDate(start),
++    metrics: sumMetrics(days),
++  }));
++}
+diff --git a/src/pages/admin/dashboard/useDashboardAttendance.ts b/src/pages/admin/dashboard/useDashboardAttendance.ts
+new file mode 100644
+index 0000000..d950426
+--- /dev/null
++++ b/src/pages/admin/dashboard/useDashboardAttendance.ts
+@@ -0,0 +1,38 @@
++import { useQuery } from "@tanstack/react-query";
++import { apiClient } from "@/api/client";
++import type { DashboardAttendanceResponse } from "./dashboard.types";
++
++export function useDashboardAttendance({
++  userId,
++  yearId,
++  levelId,
++  from,
++  to,
++  enabled,
++}: {
++  userId: number | null;
++  yearId: number | null;
++  levelId: number | null;
++  from: string;
++  to: string;
++  enabled: boolean;
++}) {
++  return useQuery({
++    queryKey: ["dashboard-attendance", userId, yearId, levelId, from, to],
++    queryFn: async ({ signal }) => (
++      await apiClient.get<{ data: DashboardAttendanceResponse }>("/attendance-reports/statistics", {
++        params: {
++          from,
++          to,
++          academic_year_id: yearId,
++          educational_level_id: levelId,
++        },
++        signal,
++      })
++    ).data.data,
++    enabled: enabled && !!userId && !!yearId && !!levelId && !!from && !!to && from <= to,
++    retry: false,
++    staleTime: 60_000,
++    refetchInterval: 60_000,
++  });
++}
