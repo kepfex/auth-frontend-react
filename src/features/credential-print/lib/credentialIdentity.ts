@@ -1,15 +1,10 @@
 import { jsPDF } from "jspdf";
 import type { InstitutionSetting } from "../../institution/types/institution.types";
 
-type Institution = Pick<InstitutionSetting, "name" | "abbreviation">;
+import type { InstitutionLogo } from "../../institution/lib/logo";
 
-// La imagen se prepara una sola vez por lote, fuera de las tarjetas.
-export type CredentialLogo = {
-  dataUrl: string;
-  format: "PNG" | "JPEG";
-  width: number;
-  height: number;
-};
+type Institution = Pick<InstitutionSetting, "name" | "abbreviation" | "logo_version">;
+export type CredentialLogo = InstitutionLogo;
 
 export const PHOTO = { width: 19, height: 28.5 };
 export const EMBLEM_MM = 9;
@@ -24,6 +19,7 @@ export function createIdentity(institution?: Institution | null, logo?: Credenti
   const short = institution?.abbreviation?.trim().toUpperCase() ?? "";
   if (!name) return null;
 
+  const logoVersion = institution?.logo_version ?? null;
   const letters = short.replace(/-/g, "");
   const initials = letters && letters.length <= 3
     ? letters
@@ -37,14 +33,14 @@ export function createIdentity(institution?: Institution | null, logo?: Credenti
     for (const fontSize of [10, 9, 8, 7]) {
       doc.setFontSize(fontSize);
       if (doc.getTextWidth(text) <= maxWidth) {
-        return { name, short, initials, logo, lines: [text], fontSize };
+        return { name, short, initials, logo, logoVersion, lines: [text], fontSize };
       }
     }
     for (const fontSize of [8, 7]) {
       doc.setFontSize(fontSize);
       const lines = doc.splitTextToSize(text, maxWidth) as string[];
       if (lines.length <= 2 && lines.every(line => doc.getTextWidth(line) <= maxWidth + 0.1)) {
-        return { name, short, initials, logo, lines, fontSize };
+        return { name, short, initials, logo, logoVersion, lines, fontSize };
       }
     }
   }
@@ -55,5 +51,6 @@ export type CredentialIdentity = NonNullable<ReturnType<typeof createIdentity>>;
 
 export function matchesIdentity(previous: CredentialIdentity, current: Institution | null) {
   return previous.name === current?.name?.trim().replace(/\s+/g, " ").toUpperCase()
-    && previous.short === current.abbreviation.trim().toUpperCase();
+    && previous.short === current.abbreviation.trim().toUpperCase()
+    && previous.logoVersion === (current.logo_version ?? null);
 }

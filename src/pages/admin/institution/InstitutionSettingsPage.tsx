@@ -1,5 +1,6 @@
+import { InstitutionLogoCard } from "@/features/institution/components/InstitutionLogoCard";
 import { useAccess } from "@/features/users/accounts";
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import axios from 'axios';
 import { Building2, CheckCircle2, Loader2, Save } from 'lucide-react';
 import { toast } from 'sonner';
@@ -33,19 +34,16 @@ export function InstitutionSettingsPage() {
   const editable = useAccess().can("configuracion.gestionar");
   const institution = useInstitution();
   const saveInstitution = useSaveInstitution();
-  const [form, setForm] = useState<InstitutionPayload>(initial);
+  const [draft, setDraft] = useState<InstitutionPayload | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [exampleCode, setExampleCode] = useState('E2600001');
 
-  useEffect(() => {
-    if (institution.data) {
-      const { name, abbreviation, modular_code, local_code, ugel, dre, address, phone, contact_email } = institution.data;
-      setForm({ name, abbreviation, modular_code, local_code, ugel, dre, address, phone, contact_email });
-    }
-  }, [institution.data]);
+  // Una actualización de la insignia no debe borrar cambios pendientes en el formulario.
+  const { name, abbreviation, modular_code, local_code, ugel, dre, address, phone, contact_email } = institution.data ?? initial;
+  const form = draft ?? { name, abbreviation, modular_code, local_code, ugel, dre, address, phone, contact_email };
 
   const setField = (key: keyof InstitutionPayload, value: string) => {
-    setForm(prev => ({ ...prev, [key]: key === 'abbreviation' ? normalizeAbbreviation(value) : value }));
+    setDraft(prev => ({ ...(prev ?? form), [key]: key === 'abbreviation' ? normalizeAbbreviation(value) : value }));
     setFieldErrors(prev => ({ ...prev, [key]: '' }));
   };
 
@@ -66,6 +64,7 @@ export function InstitutionSettingsPage() {
         name: form.name.trim(),
         ...Object.fromEntries(fields.map(({ key }) => [key, form[key]?.trim() || null])),
       });
+      setDraft(null);
       toast.success('Datos institucionales guardados correctamente.');
     } catch (error) {
       if (axios.isAxiosError(error)) {
@@ -92,6 +91,7 @@ export function InstitutionSettingsPage() {
         <div><h1 className="text-2xl font-bold">Datos generales de la institución</h1><p className="text-sm text-muted-foreground">Configuración para esta instalación del sistema escolar.</p></div>
       </div>
       {!institution.data && <p className="rounded-lg border p-3 text-sm text-muted-foreground">Configuración inicial: registra los datos de la institución antes de generar cuentas institucionales.</p>}
+      {institution.data && <InstitutionLogoCard institution={institution.data} editable={editable && !saveInstitution.isPending} />}
       <form onSubmit={submit} className="space-y-5">
         <Card>
           <CardHeader><CardTitle className="text-base">Identidad institucional</CardTitle></CardHeader>

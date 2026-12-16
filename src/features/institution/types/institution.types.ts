@@ -1,5 +1,7 @@
 export interface InstitutionSetting {
   id: number;
+  logo_version: string | null;
+  logo_updated_at: string | null;
   name: string;
   abbreviation: string;
   modular_code: string | null;

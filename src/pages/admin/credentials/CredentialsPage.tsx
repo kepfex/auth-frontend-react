@@ -1,3 +1,4 @@
+import { getLogo } from "@/features/institution/api/logo.api";
 import { useInstitution } from "@/features/institution/hooks/useInstitution";
 import { createIdentity, type CredentialIdentity } from "@/features/credential-print/lib/credentialIdentity";
 import { useState } from "react";
@@ -190,7 +191,13 @@ function CredentialWorkspace({
         toast.error("No se pudieron consultar los datos de la institución. Vuelve a intentarlo.");
         return;
       }
-      const header = createIdentity(settings.data);
+      const version = settings.data?.logo_version;
+      const logo = version ? await getLogo(version).catch(() => null) : undefined;
+      if (logo === null) {
+        toast.error("No se pudo cargar la insignia. Vuelve a preparar la vista previa o revisa Datos generales.");
+        return;
+      }
+      const header = createIdentity(settings.data, logo);
       if (!header) {
         toast.warning("Completa el nombre y la abreviatura en Datos generales antes de imprimir.");
         return;
