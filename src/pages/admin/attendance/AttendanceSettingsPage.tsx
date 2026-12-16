@@ -1,3 +1,5 @@
+import { AttendanceCalendarExceptionFormDialog } from "@/features/attendance-schedules/components/AttendanceCalendarExceptionFormDialog";
+import type { AttendanceCalendarException } from "@/features/attendance-schedules/types/attendance-schedule.types";
 import { Allowed } from "@/router/guards/Allowed";
 import { useState } from "react";
 
@@ -15,7 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { AttendanceScheduleCard } from "@/features/attendance-schedules/components/AttendanceScheduleCard";
 
-import { AttendanceScheduleFormSheet } from "@/features/attendance-schedules/components/AttendanceScheduleFormSheet";
+import { AttendanceScheduleFormDialog } from "@/features/attendance-schedules/components/AttendanceScheduleFormDialog";
 
 import { useAttendanceSchedules } from "@/features/attendance-schedules/hooks/useAttendanceSchedules";
 
@@ -31,7 +33,9 @@ export function AttendanceSettingsPage() {
     (state) => state.educationalLevel,
   );
 
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const [exceptionDialog, setExceptionDialog] = useState<AttendanceCalendarException | "new" | null>(null);
+  const [tab, setTab] = useState("schedules");
+  const [dialogOpen, setDialogOpen] = useState(false);
 
   const [editingSchedule, setEditingSchedule] =
     useState<AttendanceSchedule | null>(null);
@@ -59,17 +63,17 @@ export function AttendanceSettingsPage() {
   const handleCreate = () => {
     setEditingSchedule(null);
 
-    setSheetOpen(true);
+    setDialogOpen(true);
   };
 
   const handleEdit = (schedule: AttendanceSchedule) => {
     setEditingSchedule(schedule);
 
-    setSheetOpen(true);
+    setDialogOpen(true);
   };
 
-  const handleSheetChange = (open: boolean) => {
-    setSheetOpen(open);
+  const handleDialogChange = (open: boolean) => {
+    setDialogOpen(open);
 
     if (!open) {
       setEditingSchedule(null);
@@ -106,10 +110,13 @@ export function AttendanceSettingsPage() {
           )}
         </div>
 
-        <Allowed permission="horarios.gestionar aulas.ver catalogos.ver"><Button type="button" disabled={!hasContext} onClick={handleCreate}>
-          <Plus className="size-4" />
-          Nuevo horario
-        </Button></Allowed>
+        {hasContext && (
+          <Allowed permission="horarios.gestionar aulas.ver catalogos.ver">
+            <Button type="button" onClick={() => tab === "schedules" ? handleCreate() : setExceptionDialog("new")}>
+              <Plus className="size-4" /> {tab === "schedules" ? "Nuevo horario" : "Nueva excepción"}
+            </Button>
+          </Allowed>
+        )}
       </div>
 
       {/* Sin contexto */}
@@ -126,13 +133,10 @@ export function AttendanceSettingsPage() {
           </AlertDescription>
         </Alert>
       ) : (
-        <Tabs defaultValue="schedules" className="space-y-4">
-          <TabsList>
+        <Tabs value={tab} onValueChange={setTab} className="space-y-4">
+          <TabsList className="max-w-full">
             <TabsTrigger value="schedules">Horarios</TabsTrigger>
-
-            <TabsTrigger value="exceptions">
-              Calendario y excepciones
-            </TabsTrigger>
+            <TabsTrigger value="exceptions">Calendario y excepciones</TabsTrigger>
           </TabsList>
 
           <TabsContent value="schedules" className="space-y-8">
@@ -195,15 +199,6 @@ export function AttendanceSettingsPage() {
                           Todavía no existe un horario regular para{" "}
                           {educationalLevel?.name} en {academicYear?.name}.
                         </p>
-
-                        <Allowed permission="horarios.gestionar aulas.ver catalogos.ver"><Button
-                          type="button"
-                          className="mt-5"
-                          onClick={handleCreate}
-                        >
-                          <Plus className="size-4" />
-                          Crear horario
-                        </Button></Allowed>
                       </CardContent>
                     </Card>
                   )}
@@ -236,8 +231,8 @@ export function AttendanceSettingsPage() {
                   ) : (
                     <div className="rounded-xl border border-dashed p-8 text-center">
                       <p className="text-sm text-muted-foreground">
-                        No existen horarios específicos por aula. Todas
-                        utilizarán el horario general correspondiente.
+                        No existen horarios específicos por aula.
+                        {levelSchedules.length > 0 && " Se aplicará el horario general del nivel cuando esté vigente."}
                       </p>
                     </div>
                   )}
@@ -247,14 +242,19 @@ export function AttendanceSettingsPage() {
           </TabsContent>
 
           <TabsContent value="exceptions" className="space-y-6">
-            <AttendanceCalendarExceptionsPanel />
+            <AttendanceCalendarExceptionsPanel onEdit={setExceptionDialog} />
+            <Allowed permission="horarios.gestionar aulas.ver catalogos.ver">
+              <AttendanceCalendarExceptionFormDialog open={exceptionDialog !== null}
+                exception={exceptionDialog === "new" ? null : exceptionDialog}
+                onOpenChange={open => { if (!open) setExceptionDialog(null); }} />
+            </Allowed>
           </TabsContent>
         </Tabs>
       )}
 
-      <Allowed permission="horarios.gestionar aulas.ver catalogos.ver"><AttendanceScheduleFormSheet
-        open={sheetOpen}
-        onOpenChange={handleSheetChange}
+      <Allowed permission="horarios.gestionar aulas.ver catalogos.ver"><AttendanceScheduleFormDialog
+        open={dialogOpen}
+        onOpenChange={handleDialogChange}
         schedule={editingSchedule}
       /></Allowed>
     </div>

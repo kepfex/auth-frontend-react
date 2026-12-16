@@ -1,11 +1,6 @@
-import { Allowed } from "@/router/guards/Allowed";
-import { useState } from "react";
-
-import { AlertCircle, CalendarOff, Plus } from "lucide-react";
+import { AlertCircle, CalendarOff } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-
-import { Button } from "@/components/ui/button";
 
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -15,23 +10,18 @@ import { useAppContextStore } from "@/store/app-context.store";
 
 import { AttendanceCalendarExceptionCard } from "./AttendanceCalendarExceptionCard";
 
-import { AttendanceCalendarExceptionFormSheet } from "./AttendanceCalendarExceptionFormSheet";
-
 import { useAttendanceCalendarExceptions } from "../hooks/useAttendanceCalendarExceptions";
 
 import type { AttendanceCalendarException } from "../types/attendance-schedule.types";
 
-export function AttendanceCalendarExceptionsPanel() {
+export function AttendanceCalendarExceptionsPanel({ onEdit }: {
+  onEdit: (exception: AttendanceCalendarException) => void;
+}) {
   const academicYear = useAppContextStore((state) => state.academicYear);
 
   const educationalLevel = useAppContextStore(
     (state) => state.educationalLevel,
   );
-
-  const [sheetOpen, setSheetOpen] = useState(false);
-
-  const [editingException, setEditingException] =
-    useState<AttendanceCalendarException | null>(null);
 
   /*
    * Consultamos todas las excepciones del año
@@ -51,26 +41,6 @@ export function AttendanceCalendarExceptionsPanel() {
     )
     .sort((a, b) => a.date.localeCompare(b.date));
 
-  const handleCreate = () => {
-    setEditingException(null);
-
-    setSheetOpen(true);
-  };
-
-  const handleEdit = (exception: AttendanceCalendarException) => {
-    setEditingException(exception);
-
-    setSheetOpen(true);
-  };
-
-  const handleOpenChange = (open: boolean) => {
-    setSheetOpen(open);
-
-    if (!open) {
-      setEditingException(null);
-    }
-  };
-
   return (
     <div className="space-y-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -82,11 +52,6 @@ export function AttendanceCalendarExceptionsPanel() {
             modificar los horarios regulares.
           </p>
         </div>
-
-        <Allowed permission="horarios.gestionar aulas.ver catalogos.ver"><Button type="button" onClick={handleCreate}>
-          <Plus className="size-4" />
-          Nueva excepción
-        </Button></Allowed>
       </div>
 
       {isError && (
@@ -114,7 +79,7 @@ export function AttendanceCalendarExceptionsPanel() {
             <AttendanceCalendarExceptionCard
               key={exception.id}
               exception={exception}
-              onEdit={handleEdit}
+              onEdit={onEdit}
             />
           ))}
         </div>
@@ -131,20 +96,9 @@ export function AttendanceCalendarExceptionsPanel() {
               El calendario utilizará exclusivamente los horarios regulares
               mientras no existan excepciones.
             </p>
-
-            <Allowed permission="horarios.gestionar aulas.ver catalogos.ver"><Button className="mt-5" type="button" onClick={handleCreate}>
-              <Plus className="size-4" />
-              Crear excepción
-            </Button></Allowed>
           </CardContent>
         </Card>
       )}
-
-      <Allowed permission="horarios.gestionar aulas.ver catalogos.ver"><AttendanceCalendarExceptionFormSheet
-        open={sheetOpen}
-        onOpenChange={handleOpenChange}
-        exception={editingException}
-      /></Allowed>
     </div>
   );
 }
