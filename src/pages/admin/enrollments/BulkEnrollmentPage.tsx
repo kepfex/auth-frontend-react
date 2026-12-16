@@ -1,3 +1,5 @@
+import { AcademicContext } from "@/components/shared/AcademicContext";
+import { useAppContextStore } from "@/store/app-context.store";
 import { GradeSectionPicker } from "@/features/classrooms/components/GradeSectionPicker";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -26,7 +28,7 @@ import { useAccess } from "@/features/users/accounts";
 import { roomName, type Room, type Year } from "./continuity";
 import { selectGroup, conflicts, type Candidate } from "./bulk";
 
-type Options = { years: Year[]; academic_year_id: number; classrooms: Room[] };
+type Options = { years: Year[]; academic_year_id: number; classrooms: (Room & { educational_level_id: number })[] };
 type Results = { data: Candidate[]; total: number; pages: number };
 const base = "/bulk-enrollments";
 const panel =
@@ -38,9 +40,23 @@ const today = () =>
     new Date(),
   );
 export function BulkEnrollmentPage() {
+  const { id, can } = useAccess();
+  const year = useAppContextStore(s => s.academicYear);
+  const level = useAppContextStore(s => s.educationalLevel);
+  const global = can("configuracion.ver");
+  if (!id) return null;
+  if (global && (!year || !level)) return <p>Selecciona año y nivel en la barra superior.</p>;
+  return <BulkForm key={String(id) + "-" + global}
+    context={global && year && level ? { year: year.id, level: level.id } : null} />;
+}
+
+type Destination = { year: number; level: number };
+function BulkForm({ context }: { context: Destination | null }) {
   const { id } = useAccess();
+  const [destination, setDestination] = useState(context);
+  const changed = context?.year !== destination?.year || context?.level !== destination?.level;
   const cache = useQueryClient();
-  const [year, setYear] = useState(0);
+  const [year, setYear] = useState(context?.year ?? 0);
   const [roomId, setRoom] = useState(0);
   const [date, setDate] = useState(today);
   const [input, setInput] = useState("");
@@ -82,7 +98,9 @@ export function BulkEnrollmentPage() {
   const rows = candidates.data?.data ?? [];
   const ids = new Set(selected.map((s) => s.id));
   const all = !!rows.length && rows.every((s) => ids.has(s.id));
-  const room = options.data?.classrooms.find((r) => r.id === roomId);
+  const available = (options.data?.classrooms ?? []).filter(r =>
+    !destination || r.educational_level_id === destination.level);
+  const room = available.find((r) => r.id === roomId);
   const count = selected.length;
   const projected = (room?.occupied ?? 0) + count;
   function change(group: Candidate[], add: boolean) {
@@ -107,7 +125,7 @@ export function BulkEnrollmentPage() {
     setResult("");
   }
   async function register() {
-    if (!room || !count || busy || !date) return;
+    if (changed || !room || !count || busy || !date) return;
     setBusy(true);
     setError("");
     try {
@@ -157,6 +175,22 @@ export function BulkEnrollmentPage() {
       setBusy(false);
     }
   }
+  if (changed && context) {
+    if (busy) return <p role="status">Terminando la matrícula anterior…</p>;
+    if (count || result) return (
+      <section className={panel}>
+        <AcademicContext />
+        <p role="status">{result || "Hay " + count + " estudiantes seleccionados en el contexto anterior."}</p>
+        <p>Para conservar la vista anterior, vuelve al año y nivel anteriores en la barra superior.</p>
+        <Button onClick={() => { setDestination(context); reset(context.year); }}>
+          {count ? "Descartar selección y cambiar" : "Continuar con el nuevo contexto"}
+        </Button>
+      </section>
+    );
+    setDestination(context);
+    reset(context.year);
+    return null;
+  }
   if (result)
     return (
       <section className={panel + " mx-auto max-w-lg text-center"}>
@@ -201,8 +235,8 @@ export function BulkEnrollmentPage() {
             Volver a cargar aulas
           </Button>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-[1fr_2.5fr_1.25fr] text-sm font-medium">
-            <label>
+          <div className={"grid gap-3 text-sm font-medium " + (destination ? "sm:grid-cols-[2fr_1fr]" : "sm:grid-cols-[1fr_2.5fr_1.25fr]")}>
+            {destination ? <div className="sm:col-span-2"><AcademicContext /></div> : <label>
               Año académico
               <select
                 className={field}
@@ -227,10 +261,10 @@ export function BulkEnrollmentPage() {
                   </option>
                 ))}
               </select>
-            </label>
+            </label>}
             <GradeSectionPicker
-              key={current}
-              rooms={(options.data?.classrooms ?? []).map(r => ({
+              key={[current, destination?.level].join("-")}
+              rooms={available.map(r => ({
                 ...r, detail: r.occupied + "/" + r.capacity,
               }))}
               value={room?.id ?? null}
@@ -245,6 +279,9 @@ export function BulkEnrollmentPage() {
                 onChange={(e) => setDate(e.target.value)}
               />
             </label>
+            {destination && !options.isPending && !available.length && (
+              <p className="sm:col-span-2 text-muted-foreground">No hay aulas activas para este año y nivel.</p>
+            )}
           </div>
         )}
       </section>

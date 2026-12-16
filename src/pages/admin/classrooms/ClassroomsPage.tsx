@@ -1,3 +1,4 @@
+import { AcademicContext } from "@/components/shared/AcademicContext";
 import { Allowed } from "@/router/guards/Allowed";
 import { useGrades, useLevels } from "@/features/academic-structure/hooks/useAcademicStructure";
 import type { Grade } from "@/features/academic-structure/types/academic-structure.types";
@@ -107,12 +108,7 @@ export const ClassroomsPage = () => {
             <h1 className="text-2xl font-semibold">Aulas y Secciones</h1>
           </div>
 
-          <p className="mt-1 text-sm text-muted-foreground">
-            Gestiona las aulas habilitadas para{" "}
-            <strong>{academicYear.name}</strong>
-            {" · "}
-            {educationalLevel?.name ?? "Todos los niveles"}
-          </p>
+          <div className="mt-3"><AcademicContext /></div>
         </div>
       </div>
 

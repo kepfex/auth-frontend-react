@@ -1,3 +1,4 @@
+import { AcademicContext } from "@/components/shared/AcademicContext";
 import { GradeSectionPicker } from "@/features/classrooms/components/GradeSectionPicker";
 import { Allowed } from "@/router/guards/Allowed";
 import { useEffect, useState } from "react";
@@ -132,10 +133,7 @@ export function AssistantAssignmentsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Asignaciones por aula</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Año: {academicYear?.name ?? "Sin seleccionar"} · Nivel:{" "}
-            {level?.name ?? "Todos los niveles"}
-          </p>
+          <AcademicContext />
         </CardHeader>
         <CardContent className="space-y-4">
           {!academicYear ? (

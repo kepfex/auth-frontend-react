@@ -1,14 +1,14 @@
+import { AcademicContext } from "@/components/shared/AcademicContext";
 import { photoFilterParam } from "@/features/students/utils/student-photo";
 import { allowed } from "../imports/school";
 import { useAccess } from "@/features/users/accounts";
 import { Allowed } from "@/router/guards/Allowed";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertCircle, BookOpen, CalendarDays, Plus, ArrowRightLeft, FileSpreadsheet, Users } from "lucide-react";
+import { AlertCircle, Plus, ArrowRightLeft, FileSpreadsheet, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { EnrollmentFilters } from "@/features/enrollments/components/EnrollmentFilters";
 import { EnrollmentTable } from "@/features/enrollments/components/EnrollmentTable";
 import { EnrollmentTableSkeleton } from "@/features/enrollments/components/EnrollmentTableSkeleton";
@@ -410,21 +410,7 @@ export function EnrollmentsPage() {
               </p>
             </div>
 
-            {/* Contexto informativo */}
-
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline" className="gap-1.5 px-3 py-1.5">
-                <CalendarDays className="size-3.5" />
-                Año lectivo:
-                <span className="font-semibold">{academicYear?.name}</span>
-              </Badge>
-
-              <Badge variant="outline" className="gap-1.5 px-3 py-1.5">
-                <BookOpen className="size-3.5" />
-                Nivel:
-                <span className="font-semibold">{educationalLevel?.name}</span>
-              </Badge>
-            </div>
+            <AcademicContext />
           </CardHeader>
 
           <CardContent className="space-y-6">

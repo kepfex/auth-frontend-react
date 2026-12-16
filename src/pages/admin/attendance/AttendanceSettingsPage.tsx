@@ -1,3 +1,4 @@
+import { AcademicContext } from "@/components/shared/AcademicContext";
 import { AttendanceCalendarExceptionFormDialog } from "@/features/attendance-schedules/components/AttendanceCalendarExceptionFormDialog";
 import type { AttendanceCalendarException } from "@/features/attendance-schedules/types/attendance-schedule.types";
 import { Allowed } from "@/router/guards/Allowed";
@@ -101,13 +102,7 @@ export function AttendanceSettingsPage() {
             asistencia.
           </p>
 
-          {hasContext && (
-            <p className="mt-2 text-sm font-medium">
-              {academicYear?.name}
-              {" · "}
-              {educationalLevel?.name}
-            </p>
-          )}
+          {hasContext && <div className="mt-3"><AcademicContext /></div>}
         </div>
 
         {hasContext && (

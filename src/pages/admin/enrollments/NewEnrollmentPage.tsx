@@ -1,3 +1,4 @@
+import { AcademicContext } from "@/components/shared/AcademicContext";
 import { useState } from "react";
 
 import { Link, useNavigate } from "react-router-dom";
@@ -6,9 +7,7 @@ import {
   AlertCircle,
   ArrowLeft,
   BookOpen,
-  CalendarDays,
   CheckCircle2,
-  GraduationCap,
   Loader2,
   School,
   Users,
@@ -34,7 +33,6 @@ import {
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
-import { Badge } from "@/components/ui/badge";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -378,19 +376,7 @@ function NewEnrollmentForm({
         </CardHeader>
 
         <CardContent>
-          <div className="flex flex-wrap gap-2">
-            <Badge variant="outline" className="gap-2 px-3 py-1.5">
-              <CalendarDays className="size-4" />
-              Año lectivo:
-              <strong>{academicYear.name}</strong>
-            </Badge>
-
-            <Badge variant="outline" className="gap-2 px-3 py-1.5">
-              <GraduationCap className="size-4" />
-              Nivel:
-              <strong>{educationalLevel.name}</strong>
-            </Badge>
-          </div>
+          <AcademicContext />
         </CardContent>
       </Card>
 

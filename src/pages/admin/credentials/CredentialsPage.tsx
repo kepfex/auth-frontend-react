@@ -1,3 +1,4 @@
+import { AcademicContext } from "@/components/shared/AcademicContext";
 import { getLogo } from "@/features/institution/api/logo.api";
 import { useInstitution } from "@/features/institution/hooks/useInstitution";
 import { createIdentity, type CredentialIdentity } from "@/features/credential-print/lib/credentialIdentity";
@@ -43,7 +44,6 @@ export function CredentialsPage() {
       key={contextKey}
       academicYearId={academicYear?.id}
       academicYearName={academicYear?.name ?? ""}
-      levelName={educationalLevel?.name ?? ""}
     />
   );
 }
@@ -51,7 +51,6 @@ export function CredentialsPage() {
 interface WorkspaceProps {
   academicYearId?: number;
   academicYearName: string;
-  levelName: string;
 }
 
 function getCredentialErrorMessage(error: unknown): string {
@@ -91,7 +90,6 @@ function getCredentialErrorMessage(error: unknown): string {
 function CredentialWorkspace({
   academicYearId,
   academicYearName,
-  levelName,
 }: WorkspaceProps) {
   const [classroomId, setClassroomId] = useState<number | undefined>();
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -267,19 +265,9 @@ function CredentialWorkspace({
       </div>
 
       <Card className="print:hidden">
-        <CardHeader className="flex items-center">
-          <CardTitle>Seleccionar aula para </CardTitle>
-          <Badge className="bg-slate-100 dark:bg-slate-800/80 ">
-            {/* Año académico */}
-            <span className="flex items-center gap-1.5 font-medium text-slate-600 dark:text-slate-300">
-              <span>{academicYearName || "Sin seleccionar"}</span>
-            </span>
-            <span className="text-slate-300 dark:text-slate-600">/</span>
-            {/* Nivel educativo */}
-            <span className="flex items-center gap-1.5 font-medium text-slate-900 dark:text-slate-100">
-              <span>Nivel {levelName || "Sin seleccionar"}</span>
-            </span>
-          </Badge>
+        <CardHeader className="flex flex-wrap items-center justify-between gap-3">
+          <CardTitle>Seleccionar aula</CardTitle>
+          <AcademicContext />
         </CardHeader>
 
         <CardContent className="space-y-5">
