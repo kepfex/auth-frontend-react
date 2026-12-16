@@ -1,3 +1,4 @@
+import type { PhotoFilter } from "@/features/students/types/student.types";
 import { Search, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,8 @@ interface FilterOption {
 }
 
 interface EnrollmentFiltersProps {
+  photo: PhotoFilter;
+  onPhotoChange: (value: PhotoFilter) => void;
   search: string;
 
   gradeId?: number;
@@ -42,6 +45,7 @@ interface EnrollmentFiltersProps {
 }
 
 export function EnrollmentFilters({
+  photo, onPhotoChange,
   search,
 
   gradeId,
@@ -133,6 +137,17 @@ export function EnrollmentFilters({
                 {option.label}
               </SelectItem>
             ))}
+          </SelectContent>
+        </Select>
+
+        <Select value={photo} onValueChange={value => onPhotoChange(value as PhotoFilter)}>
+          <SelectTrigger aria-label="Fotografía" className="w-44">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Foto · Todos</SelectItem>
+            <SelectItem value="with">Con fotografía</SelectItem>
+            <SelectItem value="without">Sin fotografía</SelectItem>
           </SelectContent>
         </Select>
 

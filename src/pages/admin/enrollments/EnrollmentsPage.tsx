@@ -1,3 +1,4 @@
+import { photoFilterParam } from "@/features/students/utils/student-photo";
 import { allowed } from "../imports/school";
 import { useAccess } from "@/features/users/accounts";
 import { Allowed } from "@/router/guards/Allowed";
@@ -15,6 +16,7 @@ import { useEnrollments } from "@/features/enrollments/hooks/useEnrollments";
 import { useEnrollmentStatuses } from "@/features/enrollments/hooks/useEnrollmentStatuses";
 import type {
   Enrollment,
+  EnrollmentFilters as EnrollmentQuery,
   EnrollmentStatus,
 } from "@/features/enrollments/types/enrollment.types";
 import { useGrades } from "@/features/academic-structure/hooks/useAcademicStructure";
@@ -145,6 +147,9 @@ export function EnrollmentsPage() {
 
   const page = parsePositiveInt(searchParams.get("page")) ?? 1;
 
+  const photoParam = searchParams.get("photo");
+  const photo = photoParam === "with" || photoParam === "without" ? photoParam : "all";
+
   const statusParam = searchParams.get("status");
 
   const status = statusParam ? (statusParam as EnrollmentStatus) : undefined;
@@ -230,9 +235,10 @@ export function EnrollmentsPage() {
   // Parámetros de matrícula
   // ───────────────────────────────────────────────────
 
-  const filters = {
+  const filters: EnrollmentQuery = {
     page,
     per_page: 15,
+    has_photo: photoFilterParam(photo),
 
     search: urlSearch.trim() || undefined,
 
@@ -247,7 +253,17 @@ export function EnrollmentsPage() {
     status,
   };
 
-  const { data, isLoading, isError } = useEnrollments(filters);
+  const { data, isLoading, isError, isFetching, isPlaceholderData } = useEnrollments(filters);
+
+  // Registrar la última foto pendiente puede dejar vacía la página al regresar.
+  const lastPage = data?.meta.last_page;
+  useEffect(() => {
+    if (isFetching || isPlaceholderData || isError || !lastPage || page <= lastPage) return;
+    const params = new URLSearchParams(searchParams);
+    if (lastPage === 1) params.delete("page");
+    else params.set("page", String(lastPage));
+    setSearchParams(params, { replace: true });
+  }, [page, lastPage, isFetching, isPlaceholderData, isError, searchParams, setSearchParams]);
 
   // ───────────────────────────────────────────────────
   // Actualizar parámetros locales
@@ -417,6 +433,8 @@ export function EnrollmentsPage() {
               gradeId={gradeId}
               classroomId={classroomId}
               status={status}
+              photo={photo}
+              onPhotoChange={value => updateParams({ photo: value === "all" ? undefined : value, page: undefined })}
               grades={grades}
               classrooms={classrooms.map((classroom) => ({
                 id: classroom.id,

@@ -43,6 +43,7 @@ export interface Enrollment {
 // ─────────────────────────────────────────────────────
 
 export interface EnrollmentFilters {
+  has_photo?: 0 | 1;
   page?: number;
   per_page?: number;
 

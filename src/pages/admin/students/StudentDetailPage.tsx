@@ -8,7 +8,7 @@ import {
   UserRound,
   UsersRound,
 } from "lucide-react";
-import { Navigate, useParams, useSearchParams } from "react-router-dom";
+import { Navigate, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -33,6 +33,7 @@ const STUDENT_TABS = [
 ] as const;
 
 export const StudentDetailPage = () => {
+  const { state } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const {can} = useAccess();
@@ -43,7 +44,7 @@ export const StudentDetailPage = () => {
     params.delete("edit");
     params.delete("photo");
     if (next) params.set(next, "1");
-    setSearchParams(params, { replace: true });
+    setSearchParams(params, { replace: true, state });
   }
   const tabs: Record<string,boolean> = {
     information:true, guardians:can("apoderados.ver") && can("catalogos.ver"),
@@ -124,7 +125,7 @@ export const StudentDetailPage = () => {
             setSearchParams(
               {},
               {
-                replace: true,
+                replace: true, state,
               },
             );
 
@@ -136,7 +137,7 @@ export const StudentDetailPage = () => {
               tab: value,
             },
             {
-              replace: true,
+              replace: true, state,
             },
           );
         }}

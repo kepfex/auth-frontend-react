@@ -1,6 +1,7 @@
 import { StudentPhoto } from "../photo/StudentPhoto";
 import { Allowed } from "@/router/guards/Allowed";
-import { useNavigate } from "react-router-dom";
+import { enrollmentReturnPath } from "@/features/enrollments/utils/enrollment-photo";
+import { useLocation, useNavigate } from "react-router-dom";
 import type { Student } from "../../types/student.types";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Pencil } from "lucide-react";
@@ -16,6 +17,7 @@ export const StudentDetailHeader = ({
   onEdit,
 }: StudentDetailHeaderProps) => {
   const navigate = useNavigate();
+  const back = enrollmentReturnPath(useLocation().state?.enrollmentSearch);
 
   const person = student.person;
 
@@ -34,12 +36,12 @@ export const StudentDetailHeader = ({
         variant="ghost"
         className="px-0"
         onClick={() =>
-          navigate("/admin/students")
+          navigate(back ?? "/admin/students", { replace: !!back })
         }
       >
         <ArrowLeft className="size-4" />
 
-        Volver a estudiantes
+        {back ? "Volver a matrículas" : "Volver a estudiantes"}
       </Button>
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
