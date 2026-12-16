@@ -1,4 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { cameraConstraints, cameraSession } from "../lib/camera-session";
+import { useKioskPreferencesStore } from "../store/kiosk-preferences.store";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { BrowserQRCodeReader, type IScannerControls } from "@zxing/browser";
 
@@ -21,227 +24,142 @@ export interface KioskCameraDevice {
 
 interface QrCameraScannerProps {
   disabled?: boolean;
+  processing?: boolean;
   cameraDeviceId: string | null;
 
   onCameraDevicesChange: (devices: KioskCameraDevice[]) => void;
   onScan: (value: string) => void | Promise<void>;
 }
 
-type CameraState = "idle" | "starting" | "active" | "error";
-
-// ─────────────────────────────────────────────────────
-// Component
-// ─────────────────────────────────────────────────────
-
 export function QrCameraScanner({
   disabled = false,
+  processing = false,
   cameraDeviceId,
   onCameraDevicesChange,
   onScan,
 }: QrCameraScannerProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
-  const controlsRef = useRef<IScannerControls | null>(null);
-
+  const [session] = useState(cameraSession);
+  const [running, setRunning] = useState(false);
+  const [state, setState] = useState<{ id: string | null; label: string } | null>(null);
+  const [errorMessage, setErrorMessage] = useState("");
+  const previous = useRef<string | null | undefined>(undefined);
   const disabledRef = useRef(disabled);
-
   const onScanRef = useRef(onScan);
+  const lastScanRef = useRef({ value: "", timestamp: 0 });
+  const changeDevice = useKioskPreferencesStore(s => s.setCameraDeviceId);
 
-  const lastScanRef = useRef<{
-    value: string;
-    timestamp: number;
-  }>({
-    value: "",
-    timestamp: 0,
-  });
-
-  const [cameraState, setCameraState] = useState<CameraState>("idle");
-
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  /*
-   * Solo sincronizamos refs.
-   * No sincronizamos estado/formularios
-   * mediante effects.
-   */
   useEffect(() => {
     disabledRef.current = disabled;
-  }, [disabled]);
-
-  useEffect(() => {
     onScanRef.current = onScan;
-  }, [onScan]);
+  }, [disabled, onScan]);
 
-  /*
-   * Liberar cámara al desmontar.
-   */
-  useEffect(() => {
-    return () => {
-      controlsRef.current?.stop();
-
-      controlsRef.current = null;
-    };
-  }, []);
-
-  // ───────────────────────────────────────────────────
-  // Start
-  // ───────────────────────────────────────────────────
-
-  const startCamera = async () => {
-    if (cameraState === "starting" || cameraState === "active") {
-      return;
-    }
-
-    setErrorMessage(null);
-
-    if (!window.isSecureContext) {
-      setCameraState("error");
-
-      setErrorMessage("La cámara requiere una conexión HTTPS segura.");
-
-      return;
-    }
-
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setCameraState("error");
-
-      setErrorMessage("Este navegador no permite acceder a la cámara.");
-
-      return;
-    }
-
-    if (!videoRef.current) {
-      return;
-    }
-
-    setCameraState("starting");
-
+  const refresh = useCallback(async () => {
     try {
-      await prepareKioskAudio();
-
-      const reader = new BrowserQRCodeReader(undefined, {
-        delayBetweenScanAttempts: 120,
-        delayBetweenScanSuccess: 500,
-      });
-
-      const controls = await reader.decodeFromConstraints(
-        {
-          audio: false,
-
-          video: cameraDeviceId
-            ? {
-                deviceId: {
-                  exact: cameraDeviceId,
-                },
-
-                width: {
-                  ideal: 1280,
-                },
-
-                height: {
-                  ideal: 720,
-                },
-              }
-            : {
-                facingMode: {
-                  ideal: "environment",
-                },
-
-                width: {
-                  ideal: 1280,
-                },
-
-                height: {
-                  ideal: 720,
-                },
-              },
-        },
-
-        videoRef.current,
-
-        (result) => {
-          if (!result || disabledRef.current) {
-            return;
-          }
-
-          const value = result.getText().trim();
-
-          if (!value) {
-            return;
-          }
-
-          const now = Date.now();
-
-          const previous = lastScanRef.current;
-
-          if (previous.value === value && now - previous.timestamp < 4000) {
-            return;
-          }
-
-          lastScanRef.current = {
-            value,
-            timestamp: now,
-          };
-
-          void onScanRef.current(value);
-        },
-      );
-
-      controlsRef.current = controls;
-
-      // ───────────────────────────────────────────────
-      // AQUÍ enumeramos las cámaras
-      // ───────────────────────────────────────────────
-
-      const mediaDevices = await navigator.mediaDevices.enumerateDevices();
-
-      const cameras = mediaDevices
-        .filter((device) => device.kind === "videoinput")
-        .map((device, index) => ({
-          deviceId: device.deviceId,
-
-          label: device.label || `Cámara ${index + 1}`,
-        }));
-
-      onCameraDevicesChange(cameras);
-
-      setCameraState("active");
-    } catch (error) {
-      controlsRef.current?.stop();
-
-      controlsRef.current = null;
-
-      setCameraState("error");
-
-      if (error instanceof DOMException && error.name === "NotAllowedError") {
-        setErrorMessage(
-          "El permiso de cámara fue rechazado. Habilítalo desde la configuración del navegador.",
-        );
-
-        return;
-      }
-
-      if (error instanceof DOMException && error.name === "NotFoundError") {
-        setErrorMessage("No se encontró una cámara disponible.");
-
-        return;
-      }
-
-      setErrorMessage("No fue posible iniciar la cámara.");
+      const devices = await navigator.mediaDevices?.enumerateDevices();
+      if (!devices) return;
+      onCameraDevicesChange(devices.filter(d => d.kind === "videoinput" && d.deviceId)
+        .map((d, i) => ({ deviceId: d.deviceId, label: d.label || "Cámara " + (i + 1) })));
+    } catch {
+      // Enumerar dispositivos es opcional y no debe detener el lector.
     }
-  };
+  }, [onCameraDevicesChange]);
 
-  // ───────────────────────────────────────────────────
-  // Stop
-  // ───────────────────────────────────────────────────
+  useEffect(() => {
+    void refresh();
+    const update = () => void refresh();
+    navigator.mediaDevices?.addEventListener?.("devicechange", update);
+    return () => navigator.mediaDevices?.removeEventListener?.("devicechange", update);
+  }, [refresh]);
 
-  const stopCamera = () => {
-    controlsRef.current?.stop();
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !running) return;
 
-    controlsRef.current = null;
+    function fail(error: unknown) {
+      const fallback = previous.current;
+      previous.current = undefined;
+      setState(null);
+      if (fallback !== undefined && fallback !== cameraDeviceId) {
+        toast.warning("No se pudo abrir la cámara elegida. Volviendo a la anterior.");
+        changeDevice(fallback);
+        return;
+      }
+      setRunning(false);
+      const name = error instanceof Error ? error.name : "";
+      setErrorMessage(name === "NotAllowedError" ? "Permite el acceso a la cámara en tu navegador."
+        : name === "NotReadableError" ? "Cierra otras aplicaciones que estén usando esta cámara."
+        : "Revisa la conexión o elige otra cámara en Configuración.");
+      void refresh();
+    }
 
-    setCameraState("idle");
-  };
+    void session.start(async current => {
+      const stream = await navigator.mediaDevices.getUserMedia(cameraConstraints(cameraDeviceId));
+      const track = stream.getVideoTracks()[0];
+      let controls: IScannerControls | undefined;
+      const ended = () => {
+        if (!current()) return;
+        session.stop();
+        fail(new Error("Cámara desconectada"));
+      };
+      const close = () => {
+        track?.removeEventListener("ended", ended);
+        try { controls?.stop(); } finally {
+          stream.getTracks().forEach(t => t.stop());
+          if (video.srcObject === stream) video.srcObject = null;
+        }
+      };
+      if (!current()) return close;
+      try {
+        const reader = new BrowserQRCodeReader(undefined, {
+          delayBetweenScanAttempts: 120, delayBetweenScanSuccess: 500,
+        });
+        controls = await reader.decodeFromStream(stream, video, result => {
+          if (!current() || !result || disabledRef.current) return;
+          const value = result.getText().trim();
+          const now = Date.now();
+          const last = lastScanRef.current;
+          if (!value || (last.value === value && now - last.timestamp < 4000)) return;
+          lastScanRef.current = { value, timestamp: now };
+          void onScanRef.current(value);
+        });
+        if (!current()) return close;
+        if (!track || track.readyState === "ended") throw new Error("Sin video");
+        track.addEventListener("ended", ended);
+        previous.current = cameraDeviceId;
+        setState({ id: cameraDeviceId, label: track.label || "Cámara activa" });
+        void refresh();
+        return close;
+      } catch (error) {
+        close();
+        throw error;
+      }
+    }, fail);
+
+    return session.stop;
+  }, [cameraDeviceId, running, session, refresh, changeDevice]);
+
+  function startCamera() {
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      setErrorMessage("Usa un navegador compatible en HTTPS o localhost.");
+      return;
+    }
+    void prepareKioskAudio().catch(() => undefined);
+    setErrorMessage("");
+    setRunning(true);
+  }
+
+  function stopCamera() {
+    session.stop();
+    previous.current = undefined;
+    setState(null);
+    setRunning(false);
+    setErrorMessage("");
+  }
+
+  const cameraState = !running ? (errorMessage ? "error" : "idle")
+    : state?.id === cameraDeviceId ? "active" : "starting";
 
   return (
     <div className="space-y-4">
@@ -298,17 +216,24 @@ export function QrCameraScanner({
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/90">
             <LoaderCircle className="size-10 animate-spin" />
 
-            <p className="font-medium">Iniciando cámara...</p>
+            <p className="font-medium">{state ? "Cambiando cámara…" : "Iniciando cámara…"}</p>
+            <Button type="button" variant="outline" onClick={stopCamera}>Cancelar</Button>
           </div>
         )}
 
+        {cameraState === "error" && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-background/95 p-6">
+            <CameraOff className="size-12" />
+            <Button type="button" onClick={startCamera}>Reintentar</Button>
+          </div>
+        )}
         {/* Busy */}
 
         {cameraState === "active" && disabled && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/35">
             <div className="flex items-center gap-2 rounded-full bg-background px-5 py-3 font-medium shadow-lg">
-              <LoaderCircle className="size-5 animate-spin" />
-              Procesando...
+              {processing && <LoaderCircle className="size-5 animate-spin" />}
+              {processing ? "Verificando asistencia…" : "Lectura en pausa"}
             </div>
           </div>
         )}
@@ -318,9 +243,9 @@ export function QrCameraScanner({
 
       {cameraState === "active" && (
         <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
             <ScanLine className="size-4" />
-            Apunta el código QR hacia el centro.
+            <span className="min-w-0 break-words">{state?.label}</span>
           </div>
 
           <Button

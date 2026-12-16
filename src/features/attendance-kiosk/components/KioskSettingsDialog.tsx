@@ -27,9 +27,10 @@ import type { KioskCameraDevice } from "./QrCameraScanner";
 
 interface Props {
   cameras: KioskCameraDevice[];
+  onOpenChange: (open: boolean) => void;
 }
 
-export function KioskSettingsDialog({ cameras }: Props) {
+export function KioskSettingsDialog({ cameras, onOpenChange }: Props) {
   const cameraDeviceId = useKioskPreferencesStore(
     (state) => state.cameraDeviceId,
   );
@@ -69,7 +70,7 @@ export function KioskSettingsDialog({ cameras }: Props) {
   );
 
   return (
-    <Dialog>
+    <Dialog onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         <Button type="button" variant="outline" size="sm">
           <Settings2 className="size-4" />
@@ -77,7 +78,7 @@ export function KioskSettingsDialog({ cameras }: Props) {
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-xl">
+      <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Configuración del kiosco</DialogTitle>
 
@@ -101,7 +102,7 @@ export function KioskSettingsDialog({ cameras }: Props) {
                 setCameraDeviceId(value === "automatic" ? null : value)
               }
             >
-              <SelectTrigger className="w-full">
+              <SelectTrigger aria-label="Cámara del kiosco" className="w-full min-w-0">
                 <SelectValue />
               </SelectTrigger>
 
@@ -110,6 +111,9 @@ export function KioskSettingsDialog({ cameras }: Props) {
                   Automática / cámara posterior
                 </SelectItem>
 
+                {cameraDeviceId && !cameras.some(c => c.deviceId === cameraDeviceId) && (
+                  <SelectItem value={cameraDeviceId} disabled>Cámara guardada (sin detectar)</SelectItem>
+                )}
                 {cameras.map((camera) => (
                   <SelectItem key={camera.deviceId} value={camera.deviceId}>
                     {camera.label}
@@ -117,6 +121,7 @@ export function KioskSettingsDialog({ cameras }: Props) {
                 ))}
               </SelectContent>
             </Select>
+            <p className="text-xs text-muted-foreground">Si la cámara está activa, cambiará al seleccionar otra. La lectura se reanuda al cerrar esta ventana.</p>
           </div>
 
           {/* Sonido */}
@@ -125,7 +130,7 @@ export function KioskSettingsDialog({ cameras }: Props) {
             <div>
               <div className="flex items-center gap-2 font-medium">
                 <Volume2 className="size-4" />
-                Feedback sonoro
+                Aviso sonoro
               </div>
 
               <p className="mt-1 text-sm text-muted-foreground">

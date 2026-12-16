@@ -16,7 +16,8 @@ import { playKioskTone } from "@/features/attendance-kiosk/lib/kiosk-audio";
 
 import type { AttendanceScanResponse } from "@/features/attendance-kiosk/types/attendance-scan.types";
 
-import { getApiErrorMessage } from "@/utils/api-error";
+import { scanTone } from "@/features/attendance-kiosk/lib/scan-feedback";
+import { isAxiosError } from "axios";
 
 import type { KioskCameraDevice } from "@/features/attendance-kiosk/components/QrCameraScanner";
 
@@ -36,11 +37,12 @@ export function AttendanceKioskPage() {
     mutateAsync: scanQr,
 
     isPending,
+    reset,
   } = useAttendanceScan();
 
-  const [lastResult, setLastResult] = useState<AttendanceScanResponse | null>(
-    null,
-  );
+  const [last, setLast] = useState<{ result: AttendanceScanResponse; qr: string } | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const mounted = useRef(false);
 
   const [connectionError, setConnectionError] = useState<string | null>(null);
 
@@ -75,12 +77,30 @@ export function AttendanceKioskPage() {
   useScreenWakeLock(keepScreenAwake);
 
   useEffect(() => {
+    mounted.current = true;
     return () => {
+      mounted.current = false;
       if (unlockTimerRef.current) {
         clearTimeout(unlockTimerRef.current);
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (!last && !connectionError) return;
+    const clear = () => {
+      setLast(null);
+      setConnectionError(null);
+      reset();
+    };
+    const timer = window.setTimeout(clear, 6000);
+    const hide = () => { if (document.hidden) clear(); };
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", hide);
+    };
+  }, [last, connectionError, reset]);
 
   const unlockAfterFeedback = useCallback(() => {
     if (unlockTimerRef.current) {
@@ -104,75 +124,42 @@ export function AttendanceKioskPage() {
 
       setLocked(true);
 
+      setLast(null);
       setConnectionError(null);
 
       try {
         if (!navigator.onLine) {
-          setConnectionError(
-            "El dispositivo se encuentra sin conexión de red.",
-          );
-
-          lockRef.current = false;
-
-          setLocked(false);
-
+          setConnectionError("Sin conexión de red. Intenta nuevamente al recuperar la conexión.");
           return;
         }
-
-        const result = await scanQr({
-          qr,
-        });
-
-        setLastResult(result);
-
-        if (result.accepted) {
-          if (
-            result.attendance?.status === "late" ||
-            result.attendance?.status === "early"
-          ) {
-            if (soundEnabled) {
-              playKioskTone("warning");
-            }
-            if (vibrationEnabled) {
-              navigator.vibrate?.([80, 60, 80]);
-            }
-          } else {
-            if (soundEnabled) {
-              playKioskTone("success");
-            }
-
-            if (vibrationEnabled) {
-              navigator.vibrate?.(100);
-            }
-          }
-        } else {
-          if (soundEnabled) {
-            playKioskTone(result.result === "duplicate" ? "warning" : "error");
-          }
-          if (vibrationEnabled) {
-            navigator.vibrate?.([150, 80, 150]);
-          }
+        const result = await scanQr({ qr });
+        if (!mounted.current) return;
+        if (document.hidden) {
+          reset();
+          return;
+        }
+        setLast({ result, qr });
+        const tone = scanTone(result);
+        try {
+          if (soundEnabled) playKioskTone(tone);
+          if (vibrationEnabled) navigator.vibrate?.(tone === "success" ? 100 : tone === "warning" ? [80, 60, 80] : [150, 80, 150]);
+        } catch {
+          // El sonido y la vibración son opcionales. La marcación ya fue procesada.
         }
       } catch (error) {
-        setConnectionError(
-          getApiErrorMessage(
-            error,
-            "No fue posible comunicarse con el servidor.",
-          ),
-        );
-
-        if (soundEnabled) {
-          playKioskTone("error");
-        }
+        const status = isAxiosError(error) ? error.response?.status : undefined;
+        setConnectionError(status === 429 ? "Demasiadas lecturas. Espera unos segundos."
+          : status === 422 ? "Revisa el código QR de tu credencial."
+          : "No se recibió confirmación del servidor. Verifica la conexión y vuelve a intentar.");
       } finally {
-        unlockAfterFeedback();
+        if (mounted.current) unlockAfterFeedback();
       }
     },
-    [scanQr, unlockAfterFeedback],
+    [scanQr, unlockAfterFeedback, soundEnabled, vibrationEnabled, reset],
   );
 
   useKeyboardQrScanner({
-    enabled: keyboardScannerEnabled && !locked && !isPending,
+    enabled: keyboardScannerEnabled && !settingsOpen && !locked && !isPending,
 
     onScan: handleScan,
   });
@@ -197,7 +184,7 @@ export function AttendanceKioskPage() {
       {/* Header */}
 
       <header className="border-b bg-background">
-        <div className="mx-auto flex max-w-400 items-center justify-between gap-4 px-4 py-3 md:px-6">
+        <div className="mx-auto flex max-w-400 flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-6">
           <div className="flex items-center gap-3">
             <div className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
               <ScanLine className="size-5" />
@@ -231,7 +218,7 @@ export function AttendanceKioskPage() {
               </span>
             </div>
 
-            <KioskSettingsDialog cameras={cameras} />
+            <KioskSettingsDialog cameras={cameras} onOpenChange={setSettingsOpen} />
 
             <Button
               type="button"
@@ -265,7 +252,8 @@ export function AttendanceKioskPage() {
 
         <section>
           <QrCameraScanner
-            disabled={locked || isPending || !isOnline}
+            disabled={settingsOpen || locked || isPending || !isOnline}
+            processing={isPending}
             cameraDeviceId={cameraDeviceId}
             onCameraDevicesChange={setCameras}
             onScan={handleScan}
@@ -274,9 +262,10 @@ export function AttendanceKioskPage() {
 
         {/* Feedback */}
 
-        <section>
+        <section className={last || connectionError || isPending ? "order-first lg:order-last" : ""}>
           <AttendanceScanFeedback
-            result={lastResult}
+            result={last?.result ?? null}
+            qr={last?.qr}
             processing={isPending}
             error={connectionError}
           />
@@ -284,8 +273,7 @@ export function AttendanceKioskPage() {
       </div>
 
       <footer className="px-4 pb-5 text-center text-xs text-muted-foreground">
-        Mantén el código QR visible y evita moverlo mientras se realiza la
-        lectura.
+        Centra el QR y retira tu credencial en cuanto veas el resultado.
       </footer>
     </main>
   );
