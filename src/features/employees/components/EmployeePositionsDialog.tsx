@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
@@ -19,17 +19,26 @@ function errorMessage(error: unknown): string {
   return "No se pudieron actualizar los cargos.";
 }
 
-export function EmployeePositionsDialog({ employee, open, onOpenChange }: Props) {
-  const [ids, setIds] = useState<number[]>([]);
+export function EmployeePositionsDialog(props: Props) {
+  return (
+    <EmployeePositionsDialogContent
+      key={`${props.employee.id}-${props.open}`}
+      {...props}
+    />
+  );
+}
+
+function EmployeePositionsDialogContent({
+  employee,
+  open,
+  onOpenChange,
+}: Props) {
+  const [ids, setIds] = useState<number[]>(() =>
+    employee.positions.map((p) => p.id),
+  );
   const [error, setError] = useState("");
   const positions = usePositions();
   const sync = useSyncEmployeePositions();
-  useEffect(() => {
-    if (open) {
-      setIds(employee.positions.map((p) => p.id));
-      setError("");
-    }
-  }, [open, employee.id, employee.positions]);
 
   const toggle = (id: number, checked: boolean) =>
     setIds((old) => checked ? [...old, id] : old.filter((value) => value !== id));

@@ -39,8 +39,8 @@ export const useCreateLevel = () => {
       qc.invalidateQueries({ queryKey: STRUCTURE_KEYS.levels });
       toast.success(`Nivel "${l.name}" creado`);
     },
-    onError: (e: any) =>
-      toast.error(e?.response?.data?.message ?? "Error al crear nivel"),
+    onError: (error: AxiosError<ErrorResponse>) =>
+  toast.error(error.response?.data?.message ?? "Error al crear nivel"),
   });
 };
 
@@ -58,8 +58,8 @@ export const useUpdateLevel = () => {
       qc.invalidateQueries({ queryKey: STRUCTURE_KEYS.levels });
       toast.success(`Nivel "${l.name}" actualizado`);
     },
-    onError: (e: any) =>
-      toast.error(e?.response?.data?.message ?? "Error al actualizar"),
+    onError: (error: AxiosError<ErrorResponse>) =>
+  toast.error(error.response?.data?.message ?? "Error al actualizar nivel"),
   });
 };
 
@@ -99,8 +99,8 @@ export const useCreateGrade = () => {
       qc.invalidateQueries({ queryKey: STRUCTURE_KEYS.levels });
       toast.success(`Grado "${g.name}" creado`);
     },
-    onError: (e: any) =>
-      toast.error(e?.response?.data?.message ?? "Error al crear grado"),
+    onError: (error: AxiosError<ErrorResponse>) =>
+      toast.error(error.response?.data?.message ?? "Error al crear grado"),
   });
 };
 
@@ -119,8 +119,8 @@ export const useUpdateGrade = () => {
       qc.invalidateQueries({ queryKey: STRUCTURE_KEYS.levels });
       toast.success(`Grado "${g.name}" actualizado`);
     },
-    onError: (e: any) =>
-      toast.error(e?.response?.data?.message ?? "Error al actualizar"),
+    onError: (error: AxiosError<ErrorResponse>) =>
+      toast.error(error.response?.data?.message ?? "Error al actualizar grado"),
   });
 };
 
@@ -162,8 +162,8 @@ export const useCreateSection = () => {
       qc.invalidateQueries({ queryKey: STRUCTURE_KEYS.sections });
       toast.success(`Sección "${s.name}" creada`);
     },
-    onError: (e: any) =>
-      toast.error(e?.response?.data?.message ?? "Error al crear sección"),
+    onError: (error: AxiosError<ErrorResponse>) =>
+  toast.error(error.response?.data?.message ?? "Error al crear sección"),
   });
 };
 
@@ -181,8 +181,8 @@ export const useUpdateSection = () => {
       qc.invalidateQueries({ queryKey: STRUCTURE_KEYS.sections });
       toast.success(`Sección "${g.name}" actualizado`);
     },
-    onError: (e: any) =>
-      toast.error(e?.response?.data?.message ?? "Error al actualizar"),
+    onError: (error: AxiosError<ErrorResponse>) =>
+      toast.error(error.response?.data?.message ?? "Error al actualizar sección"),
   });
 };
 

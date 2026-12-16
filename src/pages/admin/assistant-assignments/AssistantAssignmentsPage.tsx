@@ -1,7 +1,7 @@
 import { AcademicContext } from "@/components/shared/AcademicContext";
 import { GradeSectionPicker } from "@/features/classrooms/components/GradeSectionPicker";
 import { Allowed } from "@/router/guards/Allowed";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarClock, Plus, RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -66,6 +66,17 @@ function nameOf(item: AssistantAssignment): string {
 export function AssistantAssignmentsPage() {
   const academicYear = useAppContextStore((s) => s.academicYear);
   const level = useAppContextStore((s) => s.educationalLevel);
+
+  return (
+    <AssistantAssignmentsContent
+      key={`${academicYear?.id ?? "no-year"}-${level?.id ?? "no-level"}`}
+    />
+  );
+}
+
+function AssistantAssignmentsContent() {
+  const academicYear = useAppContextStore((s) => s.academicYear);
+  const level = useAppContextStore((s) => s.educationalLevel);
   const classrooms = useClassrooms();
 
   const [classroomFilter, setClassroomFilter] = useState("all");
@@ -75,22 +86,15 @@ export function AssistantAssignmentsPage() {
   const [finishing, setFinishing] = useState<AssistantAssignment | null>(null);
   const today = localDate();
 
-  useEffect(() => {
-    setClassroomFilter("all");
-    setPage(1);
-  }, [academicYear?.id, level?.id]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [classroomFilter, periodFilter]);
-
   // El año y el nivel se filtran en Laravel ANTES de paginar (fase 7K-I1).
   const picking = classroomFilter === "pending";
   const filters = {
     academic_year_id: academicYear?.id,
     educational_level_id: level?.id,
     grade_section_id:
-      picking || classroomFilter === "all" ? undefined : Number(classroomFilter),
+      picking || classroomFilter === "all"
+        ? undefined
+        : Number(classroomFilter),
     effective_on: periodFilter === "effective" ? today : undefined,
     page,
     per_page: 15,
@@ -117,17 +121,19 @@ export function AssistantAssignmentsPage() {
             Administra responsables por grado y sección y consulta su historial.
           </p>
         </div>
-        <Allowed permission="asignaciones.gestionar personal.ver"><Button
-          onClick={() => setCreateOpen(true)}
-          disabled={
-            !academicYear ||
-            classrooms.isLoading ||
-            classroomOptions.length === 0
-          }
-        >
-          <Plus className="mr-2 size-4" />
-          Nueva asignación
-        </Button></Allowed>
+        <Allowed permission="asignaciones.gestionar personal.ver">
+          <Button
+            onClick={() => setCreateOpen(true)}
+            disabled={
+              !academicYear ||
+              classrooms.isLoading ||
+              classroomOptions.length === 0
+            }
+          >
+            <Plus className="mr-2 size-4" />
+            Nueva asignación
+          </Button>
+        </Allowed>
       </header>
 
       <Card>
@@ -148,10 +154,16 @@ export function AssistantAssignmentsPage() {
                     key={[academicYear?.id, level?.id].join("-")}
                     filter
                     rooms={classroomOptions}
-                    value={picking || classroomFilter === "all" ? null : Number(classroomFilter)}
+                    value={
+                      picking || classroomFilter === "all"
+                        ? null
+                        : Number(classroomFilter)
+                    }
                     onChange={(id, pending) => {
                       setPage(1);
-                      setClassroomFilter(pending ? "pending" : id ? String(id) : "all");
+                      setClassroomFilter(
+                        pending ? "pending" : id ? String(id) : "all",
+                      );
                     }}
                     disabled={classrooms.isLoading || classrooms.isError}
                   />
@@ -159,9 +171,10 @@ export function AssistantAssignmentsPage() {
                 <div className="min-w-[180px]">
                   <Select
                     value={periodFilter}
-                    onValueChange={(value) =>
-                      setPeriodFilter(value as "all" | "effective")
-                    }
+                    onValueChange={(value) => {
+                      setPeriodFilter(value as "all" | "effective");
+                      setPage(1);
+                    }}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Período" />
@@ -265,14 +278,16 @@ export function AssistantAssignmentsPage() {
                               </TableCell>
                               <TableCell className="text-right">
                                 {canFinish(item, today) && (
-                                  <Allowed permission="asignaciones.gestionar"><Button
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() => setFinishing(item)}
-                                  >
-                                    <CalendarClock className="mr-1 size-4" />
-                                    Finalizar
-                                  </Button></Allowed>
+                                  <Allowed permission="asignaciones.gestionar">
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={() => setFinishing(item)}
+                                    >
+                                      <CalendarClock className="mr-1 size-4" />
+                                      Finalizar
+                                    </Button>
+                                  </Allowed>
                                 )}
                               </TableCell>
                             </TableRow>
@@ -328,16 +343,22 @@ export function AssistantAssignmentsPage() {
           )}
         </CardContent>
       </Card>
-      <Allowed permission="asignaciones.gestionar personal.ver"><AssistantAssignmentCreateDialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-      /></Allowed>
-      <Allowed permission="asignaciones.gestionar"><AssistantAssignmentFinishDialog
-        assignment={finishing}
-        onOpenChange={(open) => {
-          if (!open) setFinishing(null);
-        }}
-      /></Allowed>
+      <Allowed permission="asignaciones.gestionar personal.ver">
+        <AssistantAssignmentCreateDialog
+          key={`${academicYear?.id ?? "no-year"}-${level?.id ?? "no-level"}-${createOpen}`}
+          open={createOpen}
+          onOpenChange={setCreateOpen}
+        />
+      </Allowed>
+      <Allowed permission="asignaciones.gestionar">
+        <AssistantAssignmentFinishDialog
+          key={finishing?.id ?? "no-assignment"}
+          assignment={finishing}
+          onOpenChange={(open) => {
+            if (!open) setFinishing(null);
+          }}
+        />
+      </Allowed>
     </div>
   );
 }

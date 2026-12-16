@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import {
@@ -46,12 +46,6 @@ export function AssistantAssignmentFinishDialog({
     assignment &&
     (alreadyFinished || !assignment.is_active || assignment.start_date > today),
   );
-
-  useEffect(() => {
-    setEndDate("");
-    setDateError("");
-    setGeneralError("");
-  }, [assignment?.id]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

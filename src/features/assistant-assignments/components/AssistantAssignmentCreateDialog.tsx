@@ -1,5 +1,5 @@
 import { GradeSectionPicker } from "@/features/classrooms/components/GradeSectionPicker";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -58,18 +58,6 @@ export function AssistantAssignmentCreateDialog({ open, onOpenChange }: Props) {
     () => (classrooms.data ?? []).filter((item) => item.is_active),
     [classrooms.data]
   );
-
-  useEffect(() => {
-    if (!open) {
-      setEmployeeId(""); setClassroomId(""); setStartDate(""); setEndDate("");
-      setSummary(""); setErrors({});
-    }
-  }, [open]);
-
-  useEffect(() => {
-    // El contexto académico puede cambiar mientras el Dialog sigue abierto.
-    setClassroomId("");
-  }, [academicYear?.id, level?.id]);
 
   const clearFieldError = (field: Field) => {
     setErrors((previous) => ({ ...previous, [field]: undefined }));
