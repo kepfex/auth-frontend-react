@@ -9,8 +9,10 @@ const student = {
   full_name: "Ana Prueba", qr: { uuid: "00000000-0000-4000-8000-000000000001", is_active: true },
   has_photo: false, photo_version: null,
 };
+const identity = await createIdentity({ name: "Colegio de prueba", abbreviation: "CP" });
+assert.ok(identity);
 const options = {
-  identity: createIdentity({ name: "Colegio de prueba", abbreviation: "CP" }),
+  identity,
   data: { grade: "Segundo", section: "B", level: "Secundaria" }, academicYearName: "2026",
 };
 

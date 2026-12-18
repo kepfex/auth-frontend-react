@@ -11,12 +11,18 @@ test("La insignia cabe en 512 px y mantiene la proporción sin ampliar imágenes
   assert.throws(() => logoDimensions(6000, 6000));
 });
 
-test("Subir, reemplazar y quitar el escudo invalida la vista previa anterior", () => {
+test("Subir, reemplazar y quitar el escudo invalida la vista previa anterior", async () => {
   const school = { name: "Colegio", abbreviation: "acp", logo_version: null };
   const first = { ...school, logo_version: "1" };
   const second = { ...school, logo_version: "2" };
-  assert.ok(!matchesIdentity(createIdentity(school), first));
-  assert.ok(matchesIdentity(createIdentity(first), first));
-  assert.ok(!matchesIdentity(createIdentity(first), second));
-  assert.ok(!matchesIdentity(createIdentity(second), school));
+  const schoolIdentity = await createIdentity(school);
+  const firstIdentity = await createIdentity(first);
+  const secondIdentity = await createIdentity(second);
+  assert.ok(schoolIdentity);
+  assert.ok(firstIdentity);
+  assert.ok(secondIdentity);
+  assert.ok(!matchesIdentity(schoolIdentity, first));
+  assert.ok(matchesIdentity(firstIdentity, first));
+  assert.ok(!matchesIdentity(firstIdentity, second));
+  assert.ok(!matchesIdentity(secondIdentity, school));
 });

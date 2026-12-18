@@ -4,23 +4,29 @@ import { createIdentity, matchesIdentity, fitLogo } from "../src/features/creden
 
 const institution = { name: "C.N.E. Aurelio Cárdenas", abbreviation: "acp" };
 
-test("El encabezado usa los datos del colegio y conserva acentos", () => {
-  const identity = createIdentity(institution);
+test("El encabezado usa los datos del colegio y conserva acentos", async () => {
+  const identity = await createIdentity(institution);
+  assert.ok(identity);
   assert.deepEqual(identity.lines, ["C.N.E. AURELIO CÁRDENAS"]);
   assert.equal(identity.initials, "ACP");
   assert.equal(identity.logo, undefined);
 });
 
-test("Las dos líneas y la abreviatura evitan invadir el resto de la tarjeta", () => {
+test("Las dos líneas y la abreviatura evitan invadir el resto de la tarjeta", async () => {
   const name = "Colegio Nacional de Educación Secundaria Aurelio Cárdenas de La Unión";
-  assert.equal(createIdentity({ ...institution, name }).lines.length, 2);
-  assert.deepEqual(createIdentity({ ...institution, name: "Institución ".repeat(16) }).lines, ["ACP"]);
+  const longIdentity = await createIdentity({ ...institution, name });
+  const abbreviatedIdentity = await createIdentity({ ...institution, name: "Institución ".repeat(16) });
+  assert.ok(longIdentity);
+  assert.ok(abbreviatedIdentity);
+  assert.equal(longIdentity.lines.length, 2);
+  assert.deepEqual(abbreviatedIdentity.lines, ["ACP"]);
 });
 
-test("Sin institución o con cambios se requiere una nueva revisión", () => {
-  assert.equal(createIdentity(null), null);
-  assert.equal(createIdentity({ ...institution, name: "  " }), null);
-  const original = createIdentity(institution);
+test("Sin institución o con cambios se requiere una nueva revisión", async () => {
+  assert.equal(await createIdentity(null), null);
+  assert.equal(await createIdentity({ ...institution, name: "  " }), null);
+  const original = await createIdentity(institution);
+  assert.ok(original);
   assert.ok(matchesIdentity(original, institution));
   assert.equal(matchesIdentity(original, null), false);
   assert.equal(matchesIdentity(original, { ...institution, name: "Nuevo colegio" }), false);
